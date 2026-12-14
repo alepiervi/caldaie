@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+backend/uploads/
+backend/tests/_upl/
+node_modules/
+frontend/build/

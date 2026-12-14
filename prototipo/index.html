@@ -388,6 +388,11 @@ table.mag tr.on td{background:color-mix(in srgb,var(--pri) 8%,var(--card))}
 .magbar>span{margin-right:auto}
 @media(max-width:600px){.magbar{bottom:76px}}
 </style>
+<style>
+.mrec{display:flex;gap:10px;align-items:center;justify-content:flex-start;min-height:44px;padding:0 12px;border-radius:8px;border:0;background:none;color:var(--ink);font-size:15px;font-weight:600;width:100%}.mrec:hover{background:var(--panel)}.mrec svg.i{color:var(--bad)}
+.recbar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--bad) 10%,var(--card));border-top:1px solid var(--line)}
+.rdot{width:12px;height:12px;border-radius:50%;background:var(--bad);animation:pl 1s infinite}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
@@ -495,7 +500,7 @@ const meU=()=>S.me&&(S.utenti[S.me.id]||(S.me.email?Object.values(S.utenti).find
 const ruolo=()=>{if(!S.me)return 'admin';if(S.me.owner)return 'admin';const u=meU();return u&&u.attivo!==false&&RUOLI[u.ruolo]?u.ruolo:null};
 const isTec=()=>ruolo()==='tecnico';
 const myTec=()=>meU()?.tecnico||'__none';
-const can=v=>(RUOLI[ruolo()]?.v||[]).includes(v);
+const can=v=>v==='esci'?!!window.APP_LOGOUT:(RUOLI[ruolo()]?.v||[]).includes(v);
 const money=()=>['admin','ufficio'].includes(ruolo());
 const ROrd=()=>['admin','ufficio','supervisor','tecnico','esterno'].map(k=>[k,RUOLI[k]]);
 const isEst=()=>ruolo()==='esterno';
@@ -504,7 +509,7 @@ const cliVis=()=>{const a=Object.values(S.clienti);return isEst()?a.filter(c=>c.
 const plist=()=>{const a=Object.values(S.pratiche);if(isEst()){const m=new Set(cliVis().map(c=>c.id));return a.filter(p=>m.has(p.clienteId))}return isTec()?a.filter(p=>p.tecnico===myTec()):a};
 
 /* ===== navigazione ===== */
-const NAV=[['oggi','Oggi','sun'],['dash','Dashboard','dash'],['messaggi','Messaggi','chat'],['agenda','Agenda','cal'],['clienti','Clienti','cli'],['pratiche','Pratiche','list'],['commesse','Commesse','brief'],['tecnici','Tecnici','user'],['documenti','Documenti','doc'],['magazzino','Magazzino RAEE','box'],['analytics','Analytics','chart'],['utenti','Utenti','key'],['impostazioni','Impostazioni','set']];
+const NAV=[['oggi','Oggi','sun'],['dash','Dashboard','dash'],['messaggi','Messaggi','chat'],['agenda','Agenda','cal'],['clienti','Clienti','cli'],['pratiche','Pratiche','list'],['commesse','Commesse','brief'],['tecnici','Tecnici','user'],['documenti','Documenti','doc'],['magazzino','Magazzino RAEE','box'],['analytics','Analytics','chart'],['utenti','Utenti','key'],['impostazioni','Impostazioni','set'],['esci','Esci','l']];
 function render(){
   if(S.me===undefined||(S.me&&!S.me.owner&&!S.uReady)){$('#nav').innerHTML='';$('#ttl').textContent='Accesso';$('#sub').textContent='';$('#topact').innerHTML='';$('#app').innerHTML='<div class="empty">Verifica dell\'utente in corso…</div>';return}
   if(!ruolo()){$('#nav').innerHTML='';$('#ttl').textContent='Accesso non abilitato';$('#sub').textContent='';$('#topact').innerHTML='';$('#app').innerHTML='<div class="empty">Il tuo account non è ancora tra gli utenti del gestionale.<br>Chiedi a un amministratore di aggiungerti dalla sezione Utenti.</div>';return}
@@ -1110,7 +1115,7 @@ function buildConv(){
      <label>${ic('img')}Foto o video<input type="file" accept="image/*,video/*" multiple hidden data-att></label>
      <label>${ic('cam')}Scatta foto<input type="file" accept="image/*" capture="environment" hidden data-att></label>
      <label>${ic('file')}Documento PDF<input type="file" accept="application/pdf,.pdf,text/plain,.csv" multiple hidden data-att></label>
-     <label>${ic('mic')}Nota vocale<input type="file" accept="audio/*" capture hidden data-att></label></div></div>
+     ${window.APP_MODE&&window.MediaRecorder&&navigator.mediaDevices?`<button type="button" class="mrec" id="recB">${ic('mic')}Registra nota vocale</button>`:''}<label>${ic('mic')}${window.APP_MODE?'Carica file audio':'Nota vocale'}<input type="file" accept="audio/*" capture hidden data-att></label></div></div>
     <textarea id="mtx" rows="1" placeholder="Scrivi un messaggio"></textarea>
     ${DICT?'<button type="button" class="ib" id="micB" aria-label="Detta il messaggio" title="Detta il messaggio">'+ic('mic')+'</button>':''}
     <button type="submit" class="ib send" aria-label="Invia">${ic('send')}</button></form>`;
@@ -1119,6 +1124,12 @@ function buildConv(){
   tx.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cmp').requestSubmit()}};
   $('#cmp').onsubmit=async e=>{e.preventDefault();const t=tx.value.trim();if(!t)return;tx.value='';grow();await sendMsg({tipo:'testo',t})};
   $('#attB').onclick=()=>{const m=$('#attM');m.hidden=!m.hidden};
+  const rb=$('#recB');if(rb)rb.onclick=async()=>{$('#attM').hidden=true;let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(er){return toast('Microfono non autorizzato')}
+    const mime=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':(MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'');const rec=new MediaRecorder(st,mime?{mimeType:mime}:{}),ch=[];const t0=Date.now();
+    const bar=document.createElement('div');bar.className='recbar';bar.innerHTML=`<span class="rdot"></span><b id="recT">0:00</b><span style="flex:1">Registrazione in corso…</span><button type="button" class="sm" id="recX">Annulla</button><button type="button" class="sm pri" id="recS">${ic('send')}Invia</button>`;$('#cmp').before(bar);
+    const tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#recT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s>=300)$('#recS').click()},500);let send=false;
+    rec.ondataavailable=e=>e.data.size&&ch.push(e.data);rec.onstop=async()=>{clearInterval(tm);st.getTracks().forEach(x=>x.stop());bar.remove();if(send&&ch.length){const ty=rec.mimeType||'audio/webm';await sendFile(new File(ch,'nota-vocale.'+(ty.includes('mp4')?'m4a':'webm'),{type:ty}))}};
+    $('#recX').onclick=()=>{send=false;rec.stop()};$('#recS').onclick=()=>{send=true;rec.stop()};rec.start()};
   cv.querySelectorAll('[data-att]').forEach(i=>i.onchange=async()=>{$('#attM').hidden=true;for(const f of i.files)await sendFile(f);i.value=''});
   cv.ondragover=e=>{e.preventDefault()};cv.ondrop=async e=>{e.preventDefault();for(const f of e.dataTransfer.files)await sendFile(f)};
   const mb=$('#micB');if(mb){let on=false;mb.onclick=()=>{if(on){DICT.stop().catch(()=>{});return}DICT.start().catch(er=>{toast(er?.code==='not_granted'?'Microfono non autorizzato':'Dettatura non disponibile')})};
@@ -1144,10 +1155,10 @@ async function renderMsgs(){
     if(m.del)body='<i class="hint">Messaggio eliminato</i>';
     else{
       if(m.rq)body+=`<div class="qt"><b>${esc(m.rq.n)}</b><span>${esc(m.rq.t)}</span></div>`;
-      const src=m.asset?'/_blob/'+encodeURIComponent(m.asset):(m.d||'');
+      const src=m.asset?(window.BLOB_PREFIX||'/_blob/')+encodeURIComponent(m.asset):(m.d||'');
       if(m.tipo==='img')body+=`<img class="mimg" src="${esc(src)}" alt="Foto" data-zoom="${esc(src)}" loading="lazy">`;
       else if(m.tipo==='video')body+=`<video class="mimg" src="${esc(src)}" controls preload="metadata"></video>`;
-      else if(m.tipo==='audio')body+=`<audio controls preload="none" data-aid="${esc(m.aid||'')}" data-parts="${+m.parts||0}" ${m.d?`src="${esc(m.d)}"`:''}></audio>`;
+      else if(m.tipo==='audio')body+=`<audio controls preload="none" data-aid="${esc(m.aid||'')}" data-parts="${+m.parts||0}" ${m.asset||m.d?`src="${esc(src)}"`:''}></audio>`;
       else if(m.tipo==='file')body+=`<a class="mfile" href="${esc(src)}" target="_blank" rel="noopener" ${m.d?`download="${esc(m.nome)}"`:''}><span class="fi">PDF</span><span><b>${esc(m.nome)}</b><span class="hint" style="display:block;margin:0">${esc(fsize(m.size||0))} · apri</span></span></a>`;
       if(m.t)body+=`<div class="mt">${esc(m.t).replace(/\n/g,'<br>').replace(/(https:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}</div>`;
     }
@@ -1175,6 +1186,7 @@ async function sendFile(f){
   try{
     toast('Invio di '+(f.name||'file')+'…');
     if(f.type.startsWith('image/')){const d=await shrink(f);if(AS){const b=await (await fetch(d)).blob();const r=await up(b,'image/jpeg');return sendMsg({tipo:'img',asset:r.id})}return sendMsg({tipo:'img',d})}
+    if(f.type.startsWith('audio/')&&AS&&window.APP_MODE){const r=await up(f,f.type);return sendMsg({tipo:'audio',asset:r.id,nome:f.name,size:f.size})}
     if(f.type.startsWith('audio/')){if(f.size>1.6e6)return toast('Nota vocale troppo lunga: massimo circa 1,5 MB (1–2 minuti)');const d=await toB64(f);
       if(!db)return sendMsg({tipo:'audio',d,nome:f.name,size:f.size});const id=uid(),C=450000,n=Math.ceil(d.length/C);for(let i=0;i<n;i++)await db.doc('audio/'+id+'_'+i).set({id,i,d:d.slice(i*C,(i+1)*C)});AUD[id]=d;return sendMsg({tipo:'audio',aid:id,parts:n,nome:f.name,size:f.size})}
     const kind=f.type.startsWith('video/')?'video':'file';
@@ -1203,7 +1215,7 @@ async function vUtenti(){
    <div id="u_abox" hidden>${F('u_az','Nome azienda esterna *','','text','list="azl2"')}<datalist id="azl2">${[...new Set([...COMMITTENTI.filter(x=>x!=='Cliente diretto'),...Object.values(S.utenti).map(x=>x.azienda).filter(Boolean)])].map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
   </div><div class="actions"><button class="pri" type="submit">${ic('plus')}Crea utente</button></div></form>
   <div id="u_done"></div></fieldset>
-  <fieldset><legend>Oppure aggiungi una persona già nella vostra organizzazione</legend>${US?`<label for="uq">Cerca per nome o email</label><input id="uq" type="search" placeholder="Nome o email della persona" autocomplete="off"><div id="ur" style="margin-top:8px"></div>
+  <fieldset ${window.APP_MODE?'hidden':''}><legend>Oppure aggiungi una persona già nella vostra organizzazione</legend>${US?`<label for="uq">Cerca per nome o email</label><input id="uq" type="search" placeholder="Nome o email della persona" autocomplete="off"><div id="ur" style="margin-top:8px"></div>
    <p class="hint">Compaiono le persone della vostra organizzazione Claude e gli ospiti già invitati.</p>`:'<p class="hint">La ricerca utenti non è disponibile in questa vista.</p>'}${ownerNote}</fieldset>
   ${ids.length?`<div class="scroll"><table class="stack"><thead><tr><th>Utente</th><th>Ruolo</th><th>Tecnico / azienda</th><th>Stato</th><th></th></tr></thead><tbody>${ids.map(id=>{const u=S.utenti[id];return `<tr><td><b>${esc(nm(id))}</b><br><span class="hint">${esc(em(id))}</span></td>
    <td><select data-ur="${esc(id)}" aria-label="Ruolo">${ROrd().map(([k,r])=>`<option value="${k}" ${u.ruolo===k?'selected':''}>${r.n}</option>`).join('')}</select></td>
@@ -1217,9 +1229,10 @@ async function vUtenti(){
     if(u.ruolo==='tecnico'){let t=$('#u_tec').value;if(t==='__new'){const nt={id:uid(),nome,squadra:SQUADRE[0],tel:u.tel,colore:PALETTE[S.tecnici.length%PALETTE.length],costoOra:cfg().costoOra};await saveTec(nt);t=nt.id}u.tecnico=t}
     S.utenti[u.id]=u;try{await db?.doc('utenti/'+u.id).set(u)}catch(er){delete S.utenti[u.id];return toast('Non salvato: serve essere proprietario o editor del gestionale')}
     await vUtenti();
-    const msg=`Ciao ${nome}, ti ho dato accesso al gestionale operativo come ${RUOLI[u.ruolo].n}. Entra con il tuo account Claude (${email}) da questo link: ${LINK}`;
+    let link=LINK;if(window.APP_INVITE){try{link=await window.APP_INVITE(u.id)}catch(er){toast('Link di invito non creato')}}
+    const msg=window.APP_INVITE?`Ciao ${nome}, ti ho dato accesso al gestionale operativo come ${RUOLI[u.ruolo].n}. Apri questo link e scegli la tua password (vale 14 giorni): ${link}`:`Ciao ${nome}, ti ho dato accesso al gestionale operativo come ${RUOLI[u.ruolo].n}. Entra con il tuo account Claude (${email}) da questo link: ${link}`;
     $('#u_done').innerHTML=`<div class="card" style="margin-top:16px;border:2px solid var(--ok)"><h3 style="color:var(--ok)">✓ Utente creato: ${esc(nome)}</h3>
-     <p style="margin:0 0 8px"><b>Ultimo passo:</b> premi <b>Condividi</b> in alto nel gestionale e invita <b>${esc(email)}</b>. Poi mandagli questo messaggio:</p>
+     <p style="margin:0 0 8px"><b>Ultimo passo:</b> ${window.APP_INVITE?`manda a <b>${esc(email)}</b> questo messaggio con il link personale per scegliere la password:`:`premi <b>Condividi</b> in alto nel gestionale e invita <b>${esc(email)}</b>. Poi mandagli questo messaggio:`}</p>
      <textarea readonly rows="3" id="u_msg">${esc(msg)}</textarea><div class="actions"><button type="button" class="y" id="u_cp">Copia messaggio</button></div>
      <p class="hint">Se non ha ancora un account Claude, lo crea gratis con la stessa email quando apre l'invito. Al primo accesso il gestionale lo riconosce dall'email e gli applica il ruolo.</p></div>`;
     $('#u_cp').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Messaggio copiato')}catch(er){$('#u_msg').select();toast('Seleziona e copia il testo')}};
@@ -1368,7 +1381,7 @@ async function pdfFoto(p){
 /* ===== eventi globali ===== */
 document.addEventListener('click',e=>{if(S.noClick&&Date.now()-S.noClick<500)return;if(e.target.closest('.eva a'))return;
   const t=e.target;
-  const v=t.closest('[data-v]');if(v){if(v.dataset.v==='commesse')S.cmA=null;go(v.dataset.v);return}
+  const v=t.closest('[data-v]');if(v&&v.dataset.v==='esci'){window.APP_LOGOUT();return}if(v){if(v.dataset.v==='commesse')S.cmA=null;go(v.dataset.v);return}
   if(t.closest('[data-new]')){go('nuova',{draft:null});return}
   if(t.closest('[data-newcli]')){go('cliente',{curC:'new'});return}
   if(t.closest('[data-newsop]')){const tv=S.tecnici[0];go('sopr',{curS:{id:uid(),clienteId:S.curC,esecutore:isEst()?'esterno':'interno',azienda:isEst()?myAz():undefined,tecnico:isEst()?undefined:tv?.id,data:oggi()}});return}

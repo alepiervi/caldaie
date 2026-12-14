@@ -134,13 +134,18 @@ Schede con nome, squadra (1–4), telefono, **colore in agenda** (10 colori + pe
 - Costi: costo orario predefinito, €/km.
 - **Listino**: compenso per committente × tipo caldaia.
 
-## 5. Da prototipo a prodotto (cosa deve fare la versione definitiva)
+## 5. Stato dello sviluppo
 
-1. **Backend e database** reali (es. FastAPI + MongoDB su Emergent) al posto di `claude.use('db')`.
-2. **Login** con email/password o Google; inviti via email; **permessi applicati lato server** per ruolo (oggi solo nell'interfaccia).
-3. **Storage file** (foto, PDF, audio) su object storage, con miniature; foto compresse lato client (max ~1100 px, JPEG 0,62).
-4. **Note vocali registrate direttamente nell'app** (MediaRecorder) e **notifiche push** (nuovo messaggio, intervento assegnato, da assegnare).
-5. **Chat in tempo reale** (WebSocket).
-6. **PDF generati lato server** o con libreria client (nel prototipo: jsPDF 2.5.1).
-7. App installabile su telefono (PWA) per i tecnici.
-8. Mantenere layout, colori e flussi del prototipo.
+**Già fatto in questo repository**
+- Backend FastAPI + MongoDB con API documenti, feed delle modifiche (aggiornamento ogni 2,5 s), upload file.
+- Login con email e password, primo avvio (creazione amministratore), inviti con link personale valido 14 giorni, utenti disattivabili, uscita.
+- Permessi per ruolo **applicati dal server** in lettura e scrittura (vedi `backend/tests/test_permessi.py`).
+- Foto, PDF e note vocali salvati come file; **note vocali registrate direttamente nella chat**; dettatura vocale (Chrome).
+- Download dei PDF (Di.Co, DDT, conferimento RAEE, rapporto foto) generati nel browser con jsPDF 2.5.1.
+
+**Da fare su Emergent** (vedi `docs/PROMPT_EMERGENT.md`)
+1. Invio automatico dell'email di invito e "password dimenticata".
+2. Notifiche push e app installabile (PWA).
+3. Storage file su object storage se il disco non è persistente.
+4. WebSocket per il tempo reale (facoltativo).
+5. Pubblicazione su dominio con https.

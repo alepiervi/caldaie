@@ -1,0 +1,13 @@
+{
+  "name": "caldaie-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend statico del CRM operativo caldaie (public/index.html + public/shim.js). Le chiamate /api vanno al backend FastAPI.",
+  "scripts": {
+    "start": "serve -s public -l ${PORT:-3000}",
+    "build": "rm -rf build && cp -r public build"
+  },
+  "dependencies": {
+    "serve": "^14.2.4"
+  }
+}
