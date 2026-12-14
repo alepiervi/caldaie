@@ -1,0 +1,146 @@
+# Specifiche funzionali – CRM operativo caldaie
+
+Riferimento visivo e di comportamento: `prototipo/index.html`. Dove queste specifiche e il prototipo divergono, valgono le specifiche.
+
+## 1. Contesto
+
+L'impresa installa caldaie (condensazione metano/GPL, sistemi ibridi con pompa di calore, biomassa/pellet) **per conto di committenti** (es. Energy Solution/Edison, Watt Store, AGN, D10S, Energia Italia, Fotovoltora, Innovalux, Pado Group, Tech Solution) e anche **in subappalto da aziende esterne**, che fanno il sopralluogo e passano il lavoro. Lavora con più squadre di installatori su tutta Italia.
+
+## 2. Ruoli e permessi
+
+I permessi vanno applicati **lato server** (nel prototipo sono solo nell'interfaccia).
+
+| Ruolo | Vede / fa | Non vede |
+|---|---|---|
+| **Amministratore** | Tutto: Dashboard, Messaggi, Agenda, Clienti, Pratiche, Commesse, Tecnici, Documenti, Magazzino RAEE, Analytics, Utenti, Impostazioni | — |
+| **Amministrazione** (ufficio) | Dashboard, Messaggi, Agenda, Clienti, Pratiche, Commesse, Tecnici, Documenti, Magazzino RAEE. Vede compensi e scheda Economia | Analytics, Utenti, Impostazioni |
+| **Supervisor** | Come Amministrazione (coordina le squadre, vede tutte le agende e tutte le chat) | Compensi, margini, importi, scheda Economia |
+| **Tecnico / installatore** | Schermata **Oggi**, Messaggi (solo chat dei propri clienti), Agenda (solo propri interventi), Pratiche (solo proprie), Clienti (per fare sopralluoghi) | Compensi, margini, interventi altrui, Commesse, Magazzino |
+| **Azienda esterna** (responsabile dell'azienda che subappalta) | Solo **"I miei clienti"**: crea anagrafica dei propri clienti e il sopralluogo (importo, data e ora intervento). Vede lo stato dei lavori dei propri clienti | Agenda, chat, altri clienti, incassi, fatture, margini, tecnici |
+
+- Il **proprietario** è sempre Amministratore.
+- Ogni utente ha: nome, email, telefono, ruolo, attivo sì/no; il tecnico è collegato a una **scheda tecnico**; l'azienda esterna a un **nome azienda**.
+- Gli utenti si creano dalla sezione **Utenti** (nome, email, ruolo). Nella versione definitiva: invito via email con link per impostare la password (o login con Google).
+
+## 3. Navigazione e layout
+
+- Menu laterale a sinistra (sfumatura blu → viola), sezione attiva evidenziata con barra arancione. Tra 600 e 860 px diventa una colonna di sole icone; **sotto 600 px** (telefono) diventa una **barra in basso** con 4 voci + "Altro".
+- Barra in alto fissa con titolo, sottotitolo, **ricerca globale** (clienti, pratiche per n. ordine/matricola/n. DDT, sopralluoghi, tecnici) e azioni della pagina.
+- Stile: carattere Plus Jakarta Sans, schede bianche con angoli arrotondati e ombra leggera, contatori a colori pieni, icone SVG uniformi (nessuna emoji).
+
+## 4. Sezioni
+
+### 4.1 Dashboard (ufficio)
+- Contatori: interventi oggi, in corso, cose da fare, chat da leggere, margine del mese (solo chi vede i compensi).
+- Interventi di **oggi** e di **domani** (barra col colore del tecnico).
+- **Da fare / scadenze** (ordinate per gravità):
+  - intervento da assegnare
+  - intervento non chiuso (data passata)
+  - da riprogrammare, in attesa materiale, sospeso (con nota)
+  - Di.Co da consegnare (pratica completata senza spunta "Di.Co consegnata")
+  - da fatturare (completata senza spunta "Fatturato")
+  - sopralluogo con esito positivo non ancora trasformato in pratica
+  - incasso da azienda esterna scaduto o in scadenza entro 7 giorni
+  - caldaie nel magazzino RAEE da conferire (quante, kg, la più vecchia)
+- Chat da leggere; carico dei prossimi 7 giorni per tecnico.
+
+### 4.2 Oggi (tecnico)
+Una scheda grande per intervento: ora, cliente, indirizzo, tipo caldaia, avanzamento step, pulsanti **Inizia/Continua intervento**, **Naviga** (Google Maps con percorso), **Chiama**, **Chat**. Sezioni: da chiudere dai giorni scorsi, oggi, prossimi.
+
+### 4.3 Agenda
+- Viste: **Giorno**, **Per tecnico** (colonne affiancate per tecnico, un giorno), **Settimana** (lun–sab), **Mese**. Orari 7–20.
+- Ogni intervento ha il **colore del suo tecnico**; legenda cliccabile per nascondere/mostrare un tecnico.
+- Interventi **da assegnare**: grigi, righe diagonali, bordo tratteggiato, scritta rossa "Da assegnare", pulsante rosso **Assegna** (sceglie l'installatore da un elenco). Filtro "Da assegnare (n)" in legenda.
+- Su ogni intervento: tasti **Scheda**, **Chat**, **Naviga** con scritta (nelle colonne strette solo testo).
+- Ufficio: **trascina** per spostare giorno/ora (passo 30 min); trascina tra le colonne della vista Per tecnico per **riassegnare**; tira il bordo inferiore per cambiare la **durata**. Click su spazio vuoto → nuova pratica con data/ora precompilate.
+- Interventi sovrapposti affiancati solo dove si sovrappongono.
+- Stati visibili: annullata (barrata, trasparente), da riprogrammare (bordo rosso tratteggiato), in attesa materiale/sospesa (righe arancioni).
+
+### 4.4 Clienti
+- Elenco con ricerca; colonne: cliente (etichetta "da [azienda]" se creato da un'azienda esterna), comune, telefono, ultimo sopralluogo (esito), n. interventi, ultimo intervento.
+- **Scheda cliente** con schede *Sopralluoghi*, *Interventi*, *Anagrafica*; contatori; pulsanti Chat, + Sopralluogo, + Pratica.
+- **Alla creazione del cliente si crea automaticamente la sua chat.**
+
+### 4.5 Sopralluogo (modulo a passaggi)
+Passaggi (stepper in alto, Avanti/Indietro, si può salvare a metà):
+1. **Chi l'ha fatto**: nostro tecnico (selezione) oppure azienda esterna (nome azienda, referente, n. scheda).
+2. **Compenso dall'azienda esterna** (solo se esterna, solo ruoli con compensi o azienda esterna): importo che ci pagherà per l'installazione, IVA (22/10/esente), stato incasso (da incassare/incassato), data incasso/scadenza, n. nostra fattura. Totale IVA calcolato.
+3. **Intervento concordato** (solo se esterna): data, ora, durata prevista. **Al salvataggio crea in automatico la pratica "Da assegnare"** in agenda (committente = azienda esterna, ricavo = importo, dati caldaia vecchia copiati), con messaggio di sistema in chat. Se data/ora cambiano, la pratica si sposta.
+4. **Situazione esistente**: caldaia esistente (marca, modello, anno, alimentazione, tipo B/C), posizione, scarico fumi, canna da intubare, lunghezza scarico, scarico condensa, tubazione gas, alimentazione elettrica.
+5. **Proposta ed esito**: caldaia proposta (tipo), potenza kW, esito (Fattibile / Fattibile con adeguamenti / Non fattibile), ore stimate, lavori/materiali extra, note.
+6. **Foto e scheda** (anche foto della scheda cartacea dell'azienda esterna).
+
+Pulsante **"Crea pratica da questo sopralluogo"** (per sopralluoghi interni) con dati precompilati.
+
+### 4.6 Pratiche (interventi)
+- Elenco con ricerca, filtri per stato e tecnico, barra di avanzamento.
+- **Nuova pratica a passaggi**: 1) Cliente (scelta da archivio o nuovo → crea scheda cliente e chat), 2) Appuntamento (tecnico, data, ora, durata), 3) Intervento (committente, n. ordine, data ricezione incarico, tipo caldaia, tipo intervento).
+- **Stati**: Da fare, In corso, Completata (automatici dagli step) + manuali **In attesa materiale, Sospesa, Da riprogrammare, Annullata** con nota. Ogni cambio di stato scrive un messaggio di sistema nella chat del cliente.
+- Schede della pratica: **Riepilogo**, **Intervento tecnico**, **Documenti**, **Foto**, **Economia** (solo ruoli con compensi).
+
+#### Flusso del tecnico (6 step, **in qualsiasi ordine**)
+| Step | Requisiti per "Completa step" |
+|---|---|
+| 1. Foto prima dell'intervento | ≥ 3 foto (locale tecnico, vecchia caldaia, targhetta, scarico fumi, attacchi) |
+| 2. Smontaggio e ritiro vecchia caldaia | marca, matricola, peso + ≥ 1 foto; oppure "nessuna caldaia da ritirare". **Al completamento: numero DDT di ritiro e la caldaia entra nel magazzino RAEE** |
+| 3. Installazione nuova caldaia | marca, modello, matricola, potenza + ≥ 2 foto (targa dati, etichetta energetica) |
+| 4. Collaudo | checklist (almeno 7 su 9 voci) + CO ppm; rendimento %, pressione bar, note |
+| 5. Foto installazione completata | ≥ 3 foto |
+| 6. Firma cliente | firma a dito su schermo |
+
+- Sotto ogni step si vede cosa manca ("Manca: 2 foto, matricola").
+- **"Completa comunque"**: chiude lo step senza requisiti con **motivo obbligatorio**, che resta visibile.
+- A tutti gli step fatti: pratica completata, data di chiusura, messaggio in chat "documenti pronti".
+
+### 4.7 Documenti (PDF)
+- **Di.Co** (D.M. 37/2008, modello Allegato I) generata **in base al tipo di caldaia**: lettere dell'impianto (a/c/e), norme (UNI 7129, 7131, 11528, 10389-1, 8065, 10683, EN 15502, 303-5, 14511, 13384-1, CEI 64-8, Reg. UE 2024/573 F-gas, D.P.R. 74/2013…), relazione materiali, allegati obbligatori; per apparecchi a gas con portata > 34,8 kW indica "progetto" invece di "schema". Include controlli di collaudo e valori analisi fumi. Bozza da verificare col responsabile tecnico.
+- **DDT di ritiro** dal cliente al nostro magazzino RAEE (uno per pratica).
+- **Rapporto fotografico** (foto per step, 2 per riga).
+- **Chiusura amministrativa** nella pratica: spunte "Di.Co firmata e consegnata", "Fatturato" (con data); stato del conferimento RAEE.
+- Sezione **Documenti**: registro di tutte le pratiche con documenti, pulsanti di download.
+
+### 4.8 Magazzino RAEE
+- Ogni caldaia ritirata (step 2) entra in magazzino.
+- Elenco: data ritiro (giorni di giacenza), cliente, marca/modello, matricola, anno, peso, n. DDT ritiro. Selezione **singola o "Tutte"**, con totale caldaie e kg selezionati.
+- **"Crea DDT di conferimento"**: data/ora, trasportatore (nome, P.IVA, iscrizione Albo gestori ambientali, targa), destinatario (centro di raccolta, indirizzo, autorizzazione), codice EER, raggruppamento, note. Numerazione propria **C1/2026, C2/2026…**
+- Un **unico PDF** con mittente (magazzino), trasportatore, destinatario, tabella caldaie (descrizione+cliente, matricola, anno, rif. DDT ritiro, peso), totale colli e peso, firme.
+- Le caldaie conferite escono dal magazzino e la pratica mostra "Conferita con DDT Cx del …". Storico conferimenti con ri-download; l'Amministratore può annullare un conferimento (le caldaie tornano in magazzino).
+- Trasportatore usato l'ultima volta proposto di default.
+
+### 4.9 Commesse
+- Raggruppa gli incarichi per **azienda committente**. Filtro periodo (mese, anno, tutto).
+- Panoramica: aziende committenti, incarichi ricevuti, aperti, da assegnare, valore; una scheda per azienda con barra completati/in corso/da assegnare e importo da fatturare.
+- Dettaglio azienda: elenco incarichi (data ricezione, cliente, n. ordine, caldaia, data intervento, installatore, stato, importo), filtro stato, **"Nuovo incarico"** con committente preimpostato.
+
+### 4.10 Messaggi (chat stile WhatsApp)
+- **Una chat per ogni cliente**, creata automaticamente alla creazione del cliente.
+- Partecipanti: tutti gli utenti Amministratore/Amministrazione/Supervisor + i tecnici assegnati a interventi o sopralluoghi di quel cliente (aggiunti in automatico con messaggio di sistema).
+- Elenco conversazioni con anteprima, ora, pallino non letti; badge nel menu.
+- Messaggi con nome e ruolo dell'autore (colore per ruolo), separatori per giorno, risposta citata, eliminazione dei propri messaggi, link cliccabili.
+- Allegati: foto/video, scatta foto, PDF, **note vocali**; trascinamento file; foto ingrandibili. Dettatura vocale.
+- Messaggi di sistema automatici (chat creata, tecnico aggiunto, cambio stato, intervento completato, intervento da assegnare).
+- Lettura per utente (non letti).
+
+### 4.11 Tecnici
+Schede con nome, squadra (1–4), telefono, **colore in agenda** (10 colori + personalizzato), costo orario; contatori aperte/completate; pulsante Agenda filtrata.
+
+### 4.12 Analytics (solo Amministratore)
+- Ogni pratica ha la scheda **Economia**: compenso dal committente (proposto dal listino o dal sopralluogo esterno), materiali, ore × costo orario, km × €/km, smaltimento RAEE, costi esterni, altri costi → margine e % (avviso se in perdita).
+- Analytics: periodo (mese, 3 mesi, anno, tutto), solo completati sì/no; ricavi, costi, margine, margine medio; margine per mese (barre, rosso se negativo); per committente, per tecnico, per tipo caldaia; composizione costi; **lavori da aziende esterne** (da incassare/incassati, elenco per scadenza); 10 interventi con margine più basso.
+
+### 4.13 Impostazioni (solo Amministratore)
+- Dati impresa (ragione sociale, sede, P.IVA, CCIAA/REA, responsabile tecnico, contatti) per intestazione documenti.
+- RAEE: centro di raccolta (nome, indirizzo, autorizzazione), codice EER predefinito, raggruppamento, numerazione DDT ritiro, indirizzo magazzino, numerazione DDT conferimento, trasportatore abituale.
+- Costi: costo orario predefinito, €/km.
+- **Listino**: compenso per committente × tipo caldaia.
+
+## 5. Da prototipo a prodotto (cosa deve fare la versione definitiva)
+
+1. **Backend e database** reali (es. FastAPI + MongoDB su Emergent) al posto di `claude.use('db')`.
+2. **Login** con email/password o Google; inviti via email; **permessi applicati lato server** per ruolo (oggi solo nell'interfaccia).
+3. **Storage file** (foto, PDF, audio) su object storage, con miniature; foto compresse lato client (max ~1100 px, JPEG 0,62).
+4. **Note vocali registrate direttamente nell'app** (MediaRecorder) e **notifiche push** (nuovo messaggio, intervento assegnato, da assegnare).
+5. **Chat in tempo reale** (WebSocket).
+6. **PDF generati lato server** o con libreria client (nel prototipo: jsPDF 2.5.1).
+7. App installabile su telefono (PWA) per i tecnici.
+8. Mantenere layout, colori e flussi del prototipo.
