@@ -493,7 +493,26 @@ tr.lowst td{background:color-mix(in srgb,var(--bad) 7%,var(--card))}
 .qchips.sm button{min-height:40px;padding:0 12px;font-size:14px}
 .rngc{display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:var(--ink);font-weight:600}.rngc input[type=checkbox]{width:22px;height:22px}.rngc select{min-height:42px;width:auto}
 button.xl{display:inline-flex;gap:8px;align-items:center;background:light-dark(#e6f4ea,#173322);border-color:light-dark(#b7dfc3,#2a5a3b);color:light-dark(#1d6b37,#9fe3b5)}
-@media(max-width:600px){.rngd{width:100%}.rngd label{flex:1}.rngd input{width:100%}}
+@media(max-width:600px){.rngc{width:100%}.rngc select{width:100%;max-width:100%}.rngd{width:100%}.rngd label{flex:1}.rngd input{width:100%}}
+</style>
+<style>
+.sem{display:inline-flex;gap:6px}
+.sem>span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;flex:none}
+.sem .i{width:17px;height:17px}
+.sm-v{--s:#16a34a}.sm-a{--s:#f08c00}.sm-r{--s:#e03131}.sm-g{--s:#adb5bd}
+.sem>span{background:var(--s)}
+.sem>.sm-g{background:light-dark(#e9ecef,#2a3336);color:light-dark(#868e96,#6c7a80)}
+.semf{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.semf .qchips button i,.semleg .lg i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.semleg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--mut)}
+.semleg>span{display:inline-flex;gap:6px;align-items:center}
+.semleg .sem>span{width:22px;height:22px;background:var(--ant,#2b3238)}.semleg .sem .i{width:13px;height:13px}
+.semcard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.semcard>div{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--s)}
+.semcard .semi{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--s);color:#fff;flex:none}
+.semcard .sm-g .semi{background:light-dark(#e9ecef,#2a3336);color:light-dark(#868e96,#6c7a80)}.semcard .sm-g{border-left-color:light-dark(#dee2e6,#2a3336)}
+.semcard small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.35}
+@media(max-width:700px){.semcard{grid-template-columns:1fr}}
 </style>
 <style id="tema-verde">
 /* Tema ispirato ai colori Vaillant: verde, antracite, bianco */
@@ -1112,14 +1131,16 @@ function vClienti(){
   const q=S.qc.toLowerCase(),pl=plist(),so=Object.values(S.sopr);
   const rg=rngDef('cl'),crit=S.clCrit||'att',haR=rg.da||rg.a;
   const att=c=>crit==='new'?inRng(c.created?ymd(new Date(c.created)):'',rg):pl.some(p=>p.clienteId===c.id&&inRng(p.data,rg))||so.some(s=>s.clienteId===c.id&&inRng(s.data,rg))||inRng(c.created?ymd(new Date(c.created)):'',rg);
-  const arr=cliVis().filter(c=>(!q||[c.codice,c.nome,c.comune,c.tel,c.cf,c.email].join(' ').toLowerCase().includes(q))&&(!haR||att(c))).sort((a,b)=>a.nome.localeCompare(b.nome));
+  const arr=cliVis().filter(c=>(!q||[c.codice,c.nome,c.comune,c.tel,c.cf,c.email].join(' ').toLowerCase().includes(q))&&(!haR||att(c))&&(!S.clSem||semafori(c).some(x=>x[3]===S.clSem))).sort((a,b)=>a.nome.localeCompare(b.nome));
   const unl=pl.filter(p=>!p.clienteId||!S.clienti[p.clienteId]);
   $('#app').innerHTML=`<div class="bar"><input id="qc" type="search" placeholder="Cerca codice cliente, nome, comune, telefono, codice fiscale" value="${esc(S.qc)}"></div>
   ${rngBar('cl',`<label class="rngc">${SEL('clCrit','',[['att','Con sopralluoghi o interventi nel periodo'],['new','Creati nel periodo']],crit).replace(/<label[^>]*><\/label>/,'')}</label>`)}
+  <div class="semf"><div class="qchips sm">${[['','Tutti'],['r','Con un rosso'],['a','Con un arancione']].map(([k,l])=>`<button type="button" data-csem="${k}" aria-pressed="${(S.clSem||'')===k}">${k?`<i style="background:${SEMC[k]}"></i>`:''}${l}</button>`).join('')}</div>${semLeg}</div>
   <p class="hint" style="margin:-6px 0 12px">${arr.length} clienti${haR?' · '+esc(rngTxt(rg)):''}</p>
   ${unl.length&&!isEst()?`<div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span>${unl.length} pratiche non sono collegate a una scheda cliente.</span><button class="sm" id="link">Crea le schede mancanti</button></div>`:''}
-  ${arr.length?`<div class="scroll"><table class="stack"><thead><tr><th>Codice</th><th>Cliente</th><th>Comune</th><th>Telefono</th><th>Ultimo sopralluogo</th><th>Interventi</th><th>Ultimo intervento</th></tr></thead><tbody>${arr.map(c=>{const ps=pl.filter(p=>p.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')),ss=so.filter(s=>s.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
-    return `<tr class="row" data-cli="${esc(c.id)}"><td>${codB(c)||'<span class="hint">—</span>'}</td><td><b>${esc(c.nome)}</b>${c.daEsterno&&!isEst()?` <span class="chip" style="--c:#64748b;margin-left:4px">da ${esc(c.azienda)}</span>`:''}</td><td>${esc(c.comune)}${c.prov?' ('+esc(c.prov)+')':''}</td><td>${c.tel?esc(maskV(c.tel,'tel')):''}</td><td>${ss[0]?esitoB(ss[0])+' <span class="hint">'+esc(fmtD(ss[0].data))+'</span>':'<span class="hint">Nessuno</span>'}</td><td>${ps.length}</td><td>${ps[0]?esc(fmtD(ps[0].data))+' <span class="st '+stato(ps[0])+'">'+STL[stato(ps[0])]+'</span>':''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nessun cliente. Crea il primo con “Nuovo cliente”, oppure crea una pratica: la scheda cliente nasce da sola.</div>'}`;
+  ${arr.length?`<div class="scroll"><table class="stack"><thead><tr><th>Codice</th><th>Cliente</th><th>Stato lavori</th><th>Comune</th><th>Telefono</th><th>Ultimo sopralluogo</th><th>Interventi</th><th>Ultimo intervento</th></tr></thead><tbody>${arr.map(c=>{const ps=pl.filter(p=>p.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')),ss=so.filter(s=>s.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+    return `<tr class="row" data-cli="${esc(c.id)}"><td>${codB(c)||'<span class="hint">—</span>'}</td><td><b>${esc(c.nome)}</b>${c.daEsterno&&!isEst()?` <span class="chip" style="--c:#64748b;margin-left:4px">da ${esc(c.azienda)}</span>`:''}</td><td>${semHtml(c)}</td><td>${esc(c.comune)}${c.prov?' ('+esc(c.prov)+')':''}</td><td>${c.tel?esc(maskV(c.tel,'tel')):''}</td><td>${ss[0]?esitoB(ss[0])+' <span class="hint">'+esc(fmtD(ss[0].data))+'</span>':'<span class="hint">Nessuno</span>'}</td><td>${ps.length}</td><td>${ps[0]?esc(fmtD(ps[0].data))+' <span class="st '+stato(ps[0])+'">'+STL[stato(ps[0])]+'</span>':''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nessun cliente. Crea il primo con “Nuovo cliente”, oppure crea una pratica: la scheda cliente nasce da sola.</div>'}`;
+  $('#app').querySelectorAll('[data-csem]').forEach(b=>b.onclick=()=>{S.clSem=b.dataset.csem;vClienti()});
   bindRng('cl',vClienti);const cc=$('#clCrit');if(cc)cc.onchange=e=>{S.clCrit=e.target.value;vClienti()};
   if(!isTec()&&!isEst()){const ta=$('#topact');if(ta&&!$('#xCl'))ta.insertAdjacentHTML('afterbegin',xBtn('xCl'));const xb=$('#xCl');xb.disabled=!arr.length;xb.onclick=()=>xlsClienti(arr)}
   $('#qc').oninput=e=>{S.qc=e.target.value;const p=e.target.selectionStart;vClienti();const i=$('#qc');i.focus();i.setSelectionRange(p,p)};
@@ -1140,7 +1161,7 @@ function vCliente(){
   else{
     const ss=Object.values(S.sopr).filter(s=>s.clienteId===c.id&&(!isEst()||s.azienda===myAz())).sort((a,b)=>(b.data||'').localeCompare(a.data||'')),ps=plist().filter(p=>p.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
     const tot=ps.filter(p=>stato(p)==='completata').reduce((a,p)=>a+eco(p).m,0);
-    $('#app').innerHTML=`<div class="kpi"><div><b>${ss.length}</b><span>Sopralluoghi</span></div><div><b>${ps.length}</b><span>Interventi</span></div>${money()?`<div class="hl"><b>${eur(tot)}</b><span>Margine sugli interventi chiusi</span></div>`:''}</div>
+    $('#app').innerHTML=`<div class="semcard">${semafori(c).map(([k,l,i,s,t])=>`<div class="sm-${s}"><span class="semi">${ic(i)}</span><span><b>${l}</b><small>${esc(t)}</small></span></div>`).join('')}</div><div class="kpi"><div><b>${ss.length}</b><span>Sopralluoghi</span></div><div><b>${ps.length}</b><span>Interventi</span></div>${money()?`<div class="hl"><b>${eur(tot)}</b><span>Margine sugli interventi chiusi</span></div>`:''}</div>
     <div class="tabs" role="tablist">${[['impianti','Impianti ('+Object.values(S.imp).filter(x=>x.clienteId===c.id).length+')'],['sopralluoghi','Sopralluoghi ('+ss.length+')'],['pratiche','Interventi ('+ps.length+')'],['anagrafica','Anagrafica']].map(([k,l])=>`<button role="tab" data-ctab="${k}" aria-selected="${S.ctab===k}">${l}</button>`).join('')}</div><div id="ctc"></div>`;
     const t=$('#ctc');
     if(S.ctab==='impianti')impTab(c,t);
@@ -1201,6 +1222,27 @@ function vSopr(){
     go('nuova',{draft:{clienteId:c.id,cliente:c.nome,cf:c.cf,tel:c.tel,indirizzo:c.indirizzo,comune:c.comune,prov:c.prov,uso:c.uso,tipo:s.tipo,sopralluogoId:s.id,durata:s.ore?Math.min(8,Math.ceil(+s.ore)):undefined,eco:s.compenso?{ricavo:+s.compenso}:undefined,committente:s.esecutore==='esterno'&&s.azienda?s.azienda:undefined,dati:{v_marca:s.v_marca,v_modello:s.v_modello,v_anno:s.v_anno,v_alim:s.v_alim}}})};
 }
 
+/* ===== Semafori operativi per cliente ===== */
+const SEMC={v:'#16a34a',a:'#f08c00',r:'#e03131',g:'#adb5bd'};
+const SEML={v:'verde',a:'arancione',r:'rosso',g:'grigio'};
+function semafori(c){const td=oggi(),all=Object.values(S.pratiche).filter(p=>p.clienteId===c.id&&p.statoM!=='annullata'),last=a=>a.sort((x,y)=>(y.data||'').localeCompare(x.data||''))[0];
+  // Sopralluogo
+  let so;const sp=all.filter(p=>p.categoria==='sopralluogo'),spA=last(sp.filter(aperta)),ss=last(Object.values(S.sopr).filter(s=>s.clienteId===c.id));
+  if(spA)so=spA.data<td?['r','Sopralluogo in ritardo: era previsto il '+fmtD(spA.data)]:['a','Sopralluogo programmato il '+fmtD(spA.data)+(spA.ora?' ore '+spA.ora:'')+(daAss(spA)?' · da assegnare':'')];
+  else if(ss)so=ss.esito==='no'?['r','Sopralluogo del '+fmtD(ss.data)+': non fattibile']:ss.esito==='adeg'?['v','Sopralluogo fatto il '+fmtD(ss.data)+': fattibile con adeguamenti']:['v','Sopralluogo fatto il '+fmtD(ss.data)+': fattibile'];
+  else so=['g','Nessun sopralluogo'];
+  // Installazione
+  let ins;const ip=all.filter(p=>(p.categoria||'installazione')==='installazione'),iA=last(ip.filter(aperta)),iC=last(ip.filter(p=>stato(p)==='completata'));
+  if(iA){const s=stato(iA);ins=iA.data<td||s==='sospesa'||s==='riprogrammare'?['r',(iA.data<td?'Installazione in ritardo: era prevista il '+fmtD(iA.data):'Installazione '+STL[s].toLowerCase())]:['a',(s==='in_corso'?'Installazione in corso':s==='attesa_materiale'?'Installazione in attesa di materiale':'Installazione programmata il '+fmtD(iA.data))+(daAss(iA)?' · da assegnare':'')]}
+  else if(iC)ins=['v','Installazione completata il '+fmtD(iC.chiusa||iC.data)];
+  else ins=so[0]==='v'?['a','Sopralluogo fatto, installazione ancora da programmare']:['g','Nessuna installazione'];
+  // Di.Co
+  let di;if(iC){const gg=Math.floor((Date.now()-pd(iC.chiusa||iC.data).getTime())/864e5);di=iC.dicoOk?['v','Di.Co consegnata il '+fmtD(iC.dicoOk)]:gg>7?['r','Di.Co da consegnare da '+gg+' giorni']:['a','Di.Co pronta, da consegnare']}
+  else di=iA?['g','Di.Co disponibile a installazione chiusa']:['g','Nessuna Di.Co'];
+  return [['sopr','Sopralluogo','pin',...so],['inst','Installazione','wrench',...ins],['dico','Di.Co','doc',...di]]}
+const semHtml=c=>`<span class="sem">${semafori(c).map(([k,l,i,s,t])=>`<span class="sm-${s}" title="${esc(l+': '+t)}" role="img" aria-label="${esc(l+', '+SEML[s]+': '+t)}">${ic(i)}</span>`).join('')}</span>`;
+const semLeg=`<div class="semleg"><span><span class="sem"><span class="sm-v">${ic('pin')}</span></span>Sopralluogo</span><span><span class="sem"><span class="sm-v">${ic('wrench')}</span></span>Installazione</span><span><span class="sem"><span class="sm-v">${ic('doc')}</span></span>Di.Co</span><span class="lg"><i style="background:${SEMC.v}"></i>fatto</span><span class="lg"><i style="background:${SEMC.a}"></i>in corso / da fare</span><span class="lg"><i style="background:${SEMC.r}"></i>in ritardo o problema</span><span class="lg"><i style="background:${SEMC.g}"></i>non previsto</span></div>`;
+
 /* ===== Periodo Da/A ed esportazione Excel ===== */
 function rngDef(k){S.rng=S.rng||{};if(!S.rng[k]){const y=new Date().getFullYear();S.rng[k]=k==='an'?{da:y+'-01-01',a:y+'-12-31'}:{da:'',a:''}}return S.rng[k]}
 function rngBar(k,extra){const r=rngDef(k),y=new Date().getFullYear(),n=new Date(),P=[['mese','Questo mese',ymd(new Date(n.getFullYear(),n.getMonth(),1)),ymd(new Date(n.getFullYear(),n.getMonth()+1,0))],['3m','Ultimi 3 mesi',ymd(new Date(n.getFullYear(),n.getMonth()-2,1)),ymd(new Date(n.getFullYear(),n.getMonth()+1,0))],['anno','Anno '+y,y+'-01-01',y+'-12-31'],['prec','Anno '+(y-1),(y-1)+'-01-01',(y-1)+'-12-31'],['tutto','Tutto','','']];
@@ -1225,8 +1267,8 @@ async function xlsx(nome,sheets){
   if(dl){try{await dl.save({filename:nome,data:blob});toast('File Excel scaricato')}catch(e){toast('Download annullato o non riuscito')}}else toast('Download non disponibile in questa vista')}
 const xBtn=(id,l)=>`<button type="button" class="xl" id="${id}"><svg class="i" viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4z"/><path d="M8 11l4 6M12 11l-4 6M14 3v5h6"/></svg>${l||'Scarica Excel'}</button>`;
 function cliRows(arr){const pl=plist(),so=Object.values(S.sopr);return arr.map(c=>{const ps=pl.filter(p=>p.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')),ss=so.filter(s=>s.clienteId===c.id);
-  return [c.codice||'',c.nome||'',c.cf||'',c.tel||'',c.email||'',c.indirizzo||'',c.comune||'',c.prov||'',c.uso||'',c.created?new Date(new Date(c.created).toDateString()):'',ss.length,ps.length,ps[0]?xD(ps[0].data):'',c.daEsterno?c.azienda||'':'' ]})}
-async function xlsClienti(arr){const r=rngDef('cl');await xlsx('Clienti '+oggi()+'.xlsx',[{name:'Clienti',head:['Codice','Nome / ragione sociale','CF / P.IVA','Telefono','Email','Indirizzo','Comune','Prov.','Destinazione d\'uso','Creato il','Sopralluoghi','Interventi','Ultimo intervento','Da azienda esterna'],rows:cliRows(arr)}].concat(r.da||r.a?[{name:'Filtro',head:['Periodo','Criterio'],rows:[[rngTxt(r),S.clCrit==='new'?'Clienti creati nel periodo':'Clienti con attività nel periodo']]}]:[]))}
+  return [c.codice||'',c.nome||'',c.cf||'',c.tel||'',c.email||'',c.indirizzo||'',c.comune||'',c.prov||'',c.uso||'',c.created?new Date(new Date(c.created).toDateString()):'',ss.length,ps.length,ps[0]?xD(ps[0].data):'',c.daEsterno?c.azienda||'':'',...semafori(c).map(x=>x[4])]})}
+async function xlsClienti(arr){const r=rngDef('cl');await xlsx('Clienti '+oggi()+'.xlsx',[{name:'Clienti',head:['Codice','Nome / ragione sociale','CF / P.IVA','Telefono','Email','Indirizzo','Comune','Prov.','Destinazione d\'uso','Creato il','Sopralluoghi','Interventi','Ultimo intervento','Da azienda esterna','Stato sopralluogo','Stato installazione','Stato Di.Co'],rows:cliRows(arr)}].concat(r.da||r.a?[{name:'Filtro',head:['Periodo','Criterio'],rows:[[rngTxt(r),S.clCrit==='new'?'Clienti creati nel periodo':'Clienti con attività nel periodo']]}]:[]))}
 async function xlsDdt(all){const r=all?{da:'',a:''}:rngDef('doc'),c=cfg();
   const rit=Object.values(S.pratiche).filter(p=>p.ddtNum&&!p.dati?.noRitiro&&inRng(p.ddtData,r)).sort((a,b)=>(a.ddtData||'').localeCompare(b.ddtData||''));
   const conf=Object.values(S.conf).filter(x=>inRng(x.data,r)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));

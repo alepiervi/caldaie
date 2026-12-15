@@ -169,6 +169,13 @@ Il **sopralluogo interno** è una pratica di categoria `sopralluogo` (va in agen
   - Analytics: Riepilogo, Interventi con tutte le voci di costo, Per committente, Per tecnico, Per tipo caldaia, Aziende esterne.
 - Non disponibile per tecnici e aziende esterne.
 
+### 4.22 Semafori operativi del cliente
+Nell'elenco clienti (colonna "Stato lavori"), nella scheda cliente e nell'Excel, tre icone colorate:
+- **Sopralluogo**: verde fatto e fattibile (anche con adeguamenti); arancione programmato; rosso in ritardo o non fattibile; grigio nessuno.
+- **Installazione** (l'ultima del cliente): verde completata; arancione programmata, in corso, in attesa di materiale, oppure sopralluogo fatto e installazione ancora da programmare; rosso data passata senza chiusura, sospesa o da riprogrammare; grigio nessuna.
+- **Di.Co**: verde consegnata (spunta "Di.Co firmata e consegnata"); arancione pronta da consegnare; rosso da consegnare da più di 7 giorni; grigio nessuna installazione chiusa.
+Filtri rapidi "Con un rosso" / "Con un arancione". Le pratiche annullate non contano.
+
 ## 5. Stato dello sviluppo
 
 **Già fatto in questo repository**
