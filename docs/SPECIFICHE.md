@@ -156,6 +156,11 @@ Di.Co, DDT, rapporti e preventivi si inviano dalla scheda: destinatario cliente,
 - Codice fiscale/P.IVA, telefono ed email sono **oscurati nelle anteprime** (elenco clienti, scheda, riepilogo pratica): si vedono toccando il valore, per 20 secondi. Il tecnico chiama il cliente con il pulsante "Chiama" senza vedere il numero in chiaro.
 - Sul server gli stessi campi (clienti: cf, tel, email; pratiche: cf, tel) sono **salvati cifrati** (Fernet) con la chiave `ENC_KEY` e decifrati solo per chi ha diritto a leggerli.
 
+### 4.20 Apertura rapida (sopralluogo o intervento)
+Una sola schermata con 4 scelte: **cosa** (Sopralluogo, Installazione, Manutenzione, Guasto — per il guasto una riga "cosa non funziona"), **cliente** (ricerca per nome/codice/telefono/comune oppure cliente nuovo con soli nome, telefono, indirizzo, comune), **quando** (pulsanti Oggi, Domani, prossimi giorni e orari, oppure data/ora libere), **chi** (tecnici con indicazione in zona/occupato/assente, oppure "Decido dopo"). Durata predefinita per tipo (1/4/1/2 ore). Committente, ordine, tipo caldaia, durata, priorità e note sono in "Altri dettagli". La modifica di una pratica esistente usa ancora il modulo completo.
+
+Il **sopralluogo interno** è una pratica di categoria `sopralluogo` (va in agenda, in "Oggi", si assegna come gli interventi) con 3 step: foto del posto (locale tecnico e caldaia esistente obbligatorie), cosa hai trovato (tutto facoltativo), esito e proposta (esito obbligatorio). Alla chiusura crea la scheda in `sopralluoghi` (collegata con `praticaSop`) e nella scheda Documenti propone "Crea preventivo" e "Programma installazione". Il sopralluogo dell'azienda esterna resta come prima.
+
 ## 5. Stato dello sviluppo
 
 **Già fatto in questo repository**

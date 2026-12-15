@@ -83,3 +83,6 @@ Magazzino = pratiche con `ddtNum`, senza `noRitiro`, senza `conf`, non annullate
 
 ## clienti (campo aggiunto)
 `codice` — CL-00001, progressivo assegnato dal server (contatore `counters/codcli`), non modificabile. `cf`, `tel`, `email` salvati cifrati nel database (prefisso `enc1:`), restituiti in chiaro dalle API.
+
+## pratiche — categoria sopralluogo
+`categoria: 'sopralluogo'`, `soprId` (scheda creata alla chiusura). Dati dello step in `dati.sp_*`: v_marca, v_modello, v_anno, v_alim, pos, fumi, gas, cond, ele, esito ('ok'|'adeg'|'no'), tipo, kw, ore, extra, note.

@@ -457,6 +457,35 @@ tr.lowst td{background:color-mix(in srgb,var(--bad) 7%,var(--card))}
 .msk .i{width:16px;height:16px;opacity:.6}
 .msk[data-on]{border-style:solid;border-color:var(--pri)}
 </style>
+<style>
+.qa{display:grid;gap:16px;max-width:900px}
+.qa section,.qa .qmore{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.qa h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:18px}
+.qn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;font-size:15px;flex:none}
+.qcat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qcat button{display:grid;justify-items:start;gap:4px;text-align:left;min-height:96px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.qcat button .i{width:26px;height:26px;color:var(--pri)}
+.qcat button b{font-size:16px}.qcat button span{font-size:13px;font-weight:500;color:var(--mut);line-height:1.3}
+.qcat button[aria-pressed=true]{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 20%,transparent)}
+.qchips{display:flex;flex-wrap:wrap;gap:8px}
+.qchips button,.qother{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px;margin:0;color:var(--ink)}
+.qchips button[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:#fff}
+.qtec button[aria-pressed=true]{background:color-mix(in srgb,var(--c,var(--pri)) 18%,var(--card));color:var(--ink);border-color:var(--c,var(--pri))}
+.qtec button em{font-style:normal;font-size:12px;font-weight:600;color:var(--mut)}.qtec button.off{opacity:.55}
+.qother{position:relative;color:var(--mut);cursor:pointer}.qother.on{border-color:var(--pri);color:var(--ink)}
+.qother input{width:auto;min-height:0;border:0;padding:0;background:none;font:inherit}
+.qcli{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--pri) 8%,var(--card))}
+.qcli span{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+.qres{display:grid;gap:6px;margin-top:8px}.qres:empty{display:none}
+.qres button{text-align:left;padding:10px 14px;min-height:52px;border-radius:12px}.qres button span{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.qnew{margin-top:12px}.qnew summary,.qmore summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center;min-height:40px;list-style:none}
+.qnew[open] summary{margin-bottom:10px}.qmore[open] summary{margin-bottom:12px}
+.qgo{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:12px 0;margin:0}
+.qgo .pri{min-height:54px;font-size:17px;padding:0 28px}
+.cb.sopralluogo{background:color-mix(in srgb,#7c3aed 16%,var(--card));color:light-dark(#6d28d9,#c4b5fd)}
+@media(max-width:600px){.qgo{bottom:76px;z-index:3}}
+@media(max-width:700px){.qcat{grid-template-columns:repeat(2,minmax(0,1fr))}.qa section,.qa .qmore{padding:14px}.qgo .pri{flex:1}}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
@@ -501,9 +530,13 @@ const STEPS_G=[
   {k:'prima',t:'Foto all\'arrivo',s:'Caldaia, targhetta e codice di errore',req:['Caldaia','Targhetta matricola'],opt:['Display / codice errore']},
   {k:'diagnosi',t:'Diagnosi e riparazione',s:'Guasto trovato, lavoro eseguito, ricambi',req:[],opt:['Pezzo sostituito']},
   {k:'firma',t:'Firme e chiusura',s:'Firma del cliente e del tecnico',req:[],opt:[]}];
-[STEPS,STEPS_M,STEPS_G].forEach(a=>a.forEach(s=>{s.min=s.req.length;s.lab=s.req.length||s.opt.length?[...s.req,...s.opt,'Altro']:null}));
-const CATEG={installazione:'Installazione',manutenzione:'Manutenzione',guasto:'Assistenza guasto'};
-const SP=p=>p&&p.categoria==='manutenzione'?STEPS_M:p&&p.categoria==='guasto'?STEPS_G:STEPS;
+const STEPS_S=[
+  {k:'prima',t:'Foto del posto',s:'Locale, caldaia esistente, scarico fumi',req:['Locale tecnico','Caldaia esistente'],opt:['Targhetta','Scarico fumi','Contatore gas']},
+  {k:'rilievo',t:'Cosa hai trovato',s:'Caldaia esistente, fumi, gas, corrente',req:[],opt:[]},
+  {k:'esito',t:'Esito e proposta',s:'Si può fare? Che caldaia? Quanto lavoro?',req:[],opt:[]}];
+[STEPS,STEPS_M,STEPS_G,STEPS_S].forEach(a=>a.forEach(s=>{s.min=s.req.length;s.lab=s.req.length||s.opt.length?[...s.req,...s.opt,'Altro']:null}));
+const CATEG={sopralluogo:'Sopralluogo',installazione:'Installazione',manutenzione:'Manutenzione',guasto:'Assistenza guasto'};
+const SP=p=>p&&p.categoria==='sopralluogo'?STEPS_S:p&&p.categoria==='manutenzione'?STEPS_M:p&&p.categoria==='guasto'?STEPS_G:STEPS;
 const ESITI_G={risolto:'Risolto',ricambio:'Da completare: serve ricambio',sostituire:'Non riparabile: consigliata sostituzione'};
 const CHECK=['Prova di tenuta impianto gas eseguita con esito positivo','Analisi di combustione eseguita e scontrino allegato','Lavaggio impianto e trattamento acqua (UNI 8065)','Filtro defangatore installato','Scarico condensa collegato (neutralizzatore se previsto)','Verifica tiraggio / tenuta sistema fumi','Pressione impianto verificata','Libretto di impianto compilato/aggiornato','Spiegato al cliente l\'uso della caldaia'];
 const CK={tenuta:'Prova di tenuta dell\'impianto gas con esito positivo',fumi:'Analisi di combustione eseguita e scontrino allegato',lavaggio:'Lavaggio impianto e trattamento acqua (UNI 8065)',defang:'Filtro defangatore installato',condensa:'Scarico condensa collegato (neutralizzatore se previsto)',tiraggio:'Verifica tiraggio e tenuta del sistema di scarico fumi',aerazione:'Aerazione e ventilazione del locale verificate (apparecchi tipo B)',press:'Pressione dell\'impianto verificata',libretto:'Libretto di impianto compilato/aggiornato',rcee:'Rapporto di controllo di efficienza energetica compilato',spiega:'Spiegato al cliente l\'uso della caldaia',
@@ -586,6 +619,7 @@ function stepOk(p,i){
   if(st.k==='installazione')return !!(d.n_marca&&d.n_modello&&d.n_matr&&d.n_kw);
   if(st.k==='collaudo'||st.k==='manut')return !ckMiss(p).length&&!valMiss(p).length;
   if(st.k==='diagnosi')return !!(d.g_desc&&d.g_lav);
+  if(st.k==='esito')return !!d.sp_esito;
   if(st.k==='firma')return !!p.firma&&!!p.firmaTec;
   return true;
 }
@@ -594,6 +628,7 @@ function mancanti(p,i){const st=SP(p)[i],d=p.dati||{},m=[];const sm=slotsMiss(p,
   if(st.k==='installazione'){['n_marca','n_modello','n_matr','n_kw'].forEach((f,j)=>{if(!d[f])m.push(['marca','modello','matricola','potenza'][j])})}
   if(st.k==='diagnosi'){if(!d.g_desc)m.push('guasto riscontrato');if(!d.g_lav)m.push('lavoro eseguito')}
   if(st.k==='collaudo'||st.k==='manut'){const c=ckMiss(p).length;if(c)m.push(c+(c===1?' controllo':' controlli'));valMiss(p).forEach(v=>m.push(v[1].replace(/ \(.*\)| %/,'')))}
+  if(st.k==='esito'&&!d.sp_esito)m.push('esito');
   if(st.k==='firma'){if(!p.firma)m.push('firma cliente');if(!p.firmaTec)m.push('firma tecnico')}return m.length?'Manca: '+m.join(', '):''}
 const curStep=p=>{const d=p.done||[];for(let i=0;i<SP(p).length;i++)if(!d.includes(SP(p)[i].k))return i;return SP(p).length};
 const stato=p=>{if(p.statoM==='annullata')return 'annullata';const c=curStep(p);if(c>=SP(p).length)return 'completata';if(p.statoM)return p.statoM;return (p.done||[]).length?'in_corso':'da_fare'};
@@ -643,7 +678,7 @@ function render(){
   if(S.view==='sopr'){navR(v);return vSopr()}
   if(S.view==='analytics'){$('#ttl').textContent='Analytics';$('#sub').textContent='Ricavi, costi e margini sul lavoro fatto';$('#topact').innerHTML='';navR(v);return vAnalytics()}
   navR(v);
-  const nb=isTec()?'':`<button class="pri" data-new="1">${ic('plus')}Nuova pratica</button>`;
+  const nb=isTec()?'':`<button class="pri" data-new="1">${ic('plus')}Nuovo</button>`;
   const T={dash:['Dashboard',dataLunga(new Date()),nb],agenda:['Agenda',isTec()?'I miei interventi':'Interventi per tecnico',nb],pratiche:['Pratiche','Tutti gli interventi',nb],tecnici:['Tecnici','Squadre e colori in agenda',`<button class="pri" id="addTec">${ic('plus')}Nuovo tecnico</button>`],documenti:['Documenti','Di.Co, DDT di ritiro RAEE e rapporti fotografici',''],impostazioni:['Impostazioni','Dati impresa e ritiro RAEE',''],nuova:['Nuova pratica','',''],pratica:['Pratica','','']}[S.view]||['','',''];
   $('#ttl').textContent=T[0];$('#sub').textContent=T[1];$('#topact').innerHTML=T[2];
   ({dash:vDash,agenda:vAgenda,pratiche:vPratiche,tecnici:vTecnici,documenti:vDocumenti,impostazioni:vImp,nuova:()=>vNuova(S.draft),pratica:vPratica}[S.view]||vDash)();
@@ -653,7 +688,7 @@ const NAVN=Object.fromEntries(NAV.map(([k,t])=>[k,t]));
 const grpOf=v=>GROUPS.find(g=>g[3].includes(v));
 const grpItems=()=>GROUPS.map(g=>{const ch=g[3].filter(can);return ch.length?[g,ch]:null}).filter(Boolean);
 const SHORT={home:'Home',chat:'Chat',agenda:'Agenda',clienti:'Clienti',lavori:'Lavori',amm:'Ammin.',squadre:'Squadre'};
-function subR(v){const s=$('#subnav');if(!s)return;const g=grpOf(v),ch=g?g[3].filter(can):[];if(ch.length<2||g[0]==='home'){s.hidden=true;s.innerHTML='';return}
+function subR(v){const s=$('#subnav');if(!s)return;if(S.view==='nuova'){s.hidden=true;s.innerHTML='';return}const g=grpOf(v),ch=g?g[3].filter(can):[];if(ch.length<2||g[0]==='home'){s.hidden=true;s.innerHTML='';return}
   s.hidden=false;s.innerHTML=ch.map(k=>`<button data-v="${k}" aria-current="${k===v}">${esc(NAVN[k]||k)}</button>`).join('')}
 function bnavR(v){const b=$('#bnav');if(!b)return;const it=grpItems(),mn=it.slice(0,4),rs=it.slice(4);const cur=g=>g[3].includes(v);
   b.innerHTML=mn.map(([g,ch])=>`<button data-v="${ch[0]}" aria-current="${cur(g)}">${ic(g[2])}<span>${g[0]==='home'&&ch[0]==='oggi'?'Oggi':SHORT[g[0]]||g[1]}</span></button>`).join('')+(rs.length?`<button id="bmore" aria-current="${rs.some(([g])=>cur(g))}">${ic('more')}<span>Altro</span></button>`:'');
@@ -713,7 +748,7 @@ function vOggi(){
   const job=p=>{const t=tecOf(p),n=(p.done||[]).length;return `<div class="job" style="--c:${col(t.colore)}"><div class="h"><b>${esc(p.ora||'')}</b><span class="st ${stato(p)}">${STL[stato(p)]}</span></div>
     <div><h3 style="font-size:20px">${esc(p.cliente)}</h3><p class="hint" style="margin:4px 0 0">${esc([p.indirizzo,p.comune].filter(Boolean).join(', '))}</p><p style="margin:6px 0 0;font-size:15px">${p.priorita==='urgente'?'<span class="urg">URGENTE</span> ':''}${esc([p.categoria&&p.categoria!=='installazione'?CATEG[p.categoria]:'',tipoOf(p).nome,p.categoria&&p.categoria!=='installazione'?'':p.intervento,p.data!==td?fmtD(p.data):''].filter(Boolean).join(' · '))}${p.segnalazione?'<br><span class="hint">'+esc(p.segnalazione)+'</span>':''}</p></div>
     <div class="prog" style="max-width:none;height:8px"><i style="width:${n/SP(p).length*100}%"></i></div><span class="hint" style="margin:-4px 0 0">${n} di ${SP(p).length} step fatti</span>
-    <div class="acts"><button class="go" data-open="${esc(p.id)}">${ic('check')}${n?'Continua intervento':'Inizia intervento'}</button><a href="${esc(maps(p))}" target="_blank" rel="noopener">${ic('pin')}Naviga</a>${p.tel?`<a href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}Chiama</a>`:''}${p.clienteId&&S.clienti[p.clienteId]?`<button data-chat="${esc(p.clienteId)}">${ic('chat')}Chat</button>`:''}</div></div>`};
+    <div class="acts"><button class="go" data-open="${esc(p.id)}">${ic('check')}${n?'Continua':'Inizia'} ${p.categoria==='sopralluogo'?'sopralluogo':'intervento'}</button><a href="${esc(maps(p))}" target="_blank" rel="noopener">${ic('pin')}Naviga</a>${p.tel?`<a href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}Chiama</a>`:''}${p.clienteId&&S.clienti[p.clienteId]?`<button data-chat="${esc(p.clienteId)}">${ic('chat')}Chat</button>`:''}</div></div>`};
   $('#app').innerHTML=`${late.length?`<h2 class="sec">Da chiudere dai giorni scorsi</h2><div class="jobs">${late.map(job).join('')}</div>`:''}
    <h2 class="sec">Oggi · ${nI(now.length)}</h2><div class="jobs">${now.length?now.map(job).join(''):'<div class="empty">Nessun intervento oggi.</div>'}</div>
    ${next.length?`<h2 class="sec">Prossimi</h2><div class="jobs">${next.map(job).join('')}</div>`:''}`;
@@ -787,6 +822,7 @@ function vPratiche(){
 const F=(id,lab,val,type='text',extra='')=>`<div><label for="${id}">${lab}</label><input id="${id}" type="${type}" value="${esc(val)}" ${extra}></div>`;
 const SEL=(id,lab,opts,val)=>`<div><label for="${id}">${lab}</label><select id="${id}">${opts.map(o=>{const [k,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(k)}" ${k===val?'selected':''}>${esc(t)}</option>`}).join('')}</select></div>`;
 function vNuova(p){
+  if(!p||!p.id)return vApri(p||{});
   p=p||{};
   $('#ttl').textContent=p.id?'Modifica pratica':'Nuova pratica';
   $('#app').innerHTML=`<form id="fn">
@@ -825,6 +861,85 @@ function vNuova(p){
     await savePratica(o);if(o.tecnico&&o.clienteId)await addTec(o.clienteId,o.tecnico,'intervento del '+fmtD(o.data));const pv=S.prev[o.preventivoId];if(pv&&!pv.praticaId){pv.praticaId=o.id;await put('preventivi/'+pv.id,pv)}const so=S.sopr[o.sopralluogoId];if(so&&!so.praticaId)await saveSopr(Object.assign({},so,{praticaId:o.id}));toast('Pratica salvata');go('pratica',{cur:o.id,tab:'riepilogo',draft:null})};
 }
 
+/* ===== Apertura rapida: sopralluogo o intervento in una schermata ===== */
+const QCAT=[['sopralluogo','Sopralluogo','pin','Vedere il posto e capire il lavoro'],['installazione','Installazione','wrench','Montare la caldaia nuova'],['manutenzione','Manutenzione','check','Controllo periodico'],['guasto','Guasto','alert','La caldaia non funziona']];
+const QDUR={sopralluogo:1,installazione:4,manutenzione:1,guasto:2};
+const GGL=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+function vApri(p){
+  if(!S.qa||S.qa._src!==p)S.qa=Object.assign({categoria:'installazione',data:oggi(),ora:'09:00'},p||{},{_src:p});
+  const q=S.qa,c=S.clienti[q.clienteId],isS=q.categoria==='sopralluogo';
+  if(q.tecnico===undefined)q.tecnico=S.tecnici.length===1?S.tecnici[0].id:'';
+  $('#ttl').textContent=isS?'Nuovo sopralluogo':'Nuovo intervento';$('#sub').textContent='Quattro scelte e hai finito: il resto lo compila il tecnico sul posto';$('#topact').innerHTML='';
+  const days=[];for(let i=0,d=new Date();days.length<7;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if(x.getDay()===0&&i>1)continue;days.push(x)}
+  const dl=x=>{const k=ymd(x);return k===oggi()?'Oggi':k===ymd(new Date(Date.now()+864e5))?'Domani':GGL[x.getDay()]+' '+x.getDate()};
+  const prov=(c?c.prov:q.prov)||'';
+  const tecs=[...S.tecnici].sort((a,b)=>inZona(b,prov)-inZona(a,prov));
+  const tag=t=>{const a=assente(t.id,q.data);if(a)return 'assente';if(conflitti({id:'__q',tecnico:t.id,data:q.data,ora:q.ora,durata:+q.durata||QDUR[q.categoria],prov,comune:c?.comune||q.comune}).some(x=>/ha già/.test(x)))return 'occupato';return inZona(t,prov)?'in zona':''};
+  const imps=c?Object.values(S.imp).filter(x=>x.clienteId===c.id):[];
+  if((q.categoria==='manutenzione'||q.categoria==='guasto')&&imps.length===1&&!q.impId)q.impId=imps[0].id;
+  $('#app').innerHTML=`<form id="qa" class="qa" novalidate>
+  <section><h3><span class="qn">1</span>Cosa devi aprire?</h3><div class="qcat">${QCAT.map(([k,l,i,s])=>`<button type="button" data-qc="${k}" aria-pressed="${q.categoria===k}">${ic(i)}<b>${l}</b><span>${s}</span></button>`).join('')}</div>
+   ${q.categoria==='guasto'?`<label for="qa_seg" style="margin-top:14px">Cosa non funziona?</label><textarea id="qa_seg" data-q="segnalazione" rows="2" placeholder="Es. va in blocco, codice F28, niente acqua calda">${esc(q.segnalazione||'')}</textarea>`:''}</section>
+  <section><h3><span class="qn">2</span>Per quale cliente?</h3>
+   ${c?`<div class="qcli"><div><b>${esc(c.nome)}</b> ${codB(c)}<span>${esc([c.indirizzo,c.comune,c.prov].filter(Boolean).join(', '))}</span></div><button type="button" class="sm" id="qaCh">Cambia</button></div>
+     ${(q.categoria==='manutenzione'||q.categoria==='guasto')&&imps.length>1?`<div style="margin-top:12px">${SEL('qa_imp','Quale caldaia?',[['','— scegli —'],...imps.map(x=>[x.id,impLabel(x)])],q.impId||'')}</div>`:''}`
+   :`<input id="qa_s" type="search" placeholder="Cerca per nome, codice, telefono o comune" autocomplete="off" value="${esc(q._s||'')}" aria-label="Cerca cliente"><div id="qa_r" class="qres"></div>
+     <details class="qnew" ${q._nuovo?'open':''}><summary>${ic('plus')}È un cliente nuovo</summary><div class="grid">${F('qa_n','Nome e cognome *',q.cliente)}${F('qa_t','Telefono',q.tel,'tel')}${F('qa_i','Indirizzo *',q.indirizzo)}${F('qa_c','Comune *',q.comune)}${F('qa_p','Provincia',q.prov,'text','maxlength="2" style="text-transform:uppercase"')}</div></details>`}</section>
+  <section><h3><span class="qn">3</span>Quando?</h3>
+   <div class="qchips">${days.map(x=>`<button type="button" data-qd="${ymd(x)}" aria-pressed="${q.data===ymd(x)}">${dl(x)}</button>`).join('')}<label class="qother ${days.some(x=>ymd(x)===q.data)?'':'on'}">Altra data<input type="date" id="qa_d" value="${esc(q.data)}"></label></div>
+   <div class="qchips" style="margin-top:10px">${['08:00','09:00','10:00','11:00','14:00','15:00','16:00','17:00'].map(h=>`<button type="button" data-qh="${h}" aria-pressed="${q.ora===h}">${h}</button>`).join('')}<label class="qother ${['08:00','09:00','10:00','11:00','14:00','15:00','16:00','17:00'].includes(q.ora)?'':'on'}">Altro orario<input type="time" id="qa_h" step="900" value="${esc(q.ora)}"></label></div></section>
+  <section><h3><span class="qn">4</span>Chi ci va?</h3><div class="qchips qtec">${tecs.map(t=>{const g=tag(t);return `<button type="button" data-qt="${esc(t.id)}" aria-pressed="${q.tecnico===t.id}" style="--c:${col(t.colore)}" class="${g==='assente'?'off':''}"><span class="dot"></span>${esc(t.nome)}${g?`<em>${g}</em>`:''}</button>`}).join('')}<button type="button" data-qt="" aria-pressed="${!q.tecnico}">Decido dopo</button></div>
+   <div id="qaCf"></div></section>
+  <details class="qmore"><summary>Altri dettagli (facoltativi)</summary><div class="grid">
+   ${SEL('qa_cm','Committente',[['','—'],...new Set([...COMMITTENTI,q.committente].filter(Boolean))].map(x=>Array.isArray(x)?x:[x,x]),q.committente||'')}${F('qa_o','N. ordine',q.ordine)}
+   ${SEL('qa_tipo','Tipo di caldaia',Object.entries(TIPI).map(([k,t])=>[k,t.nome]),q.tipo||'cond_metano')}${SEL('qa_dur','Durata prevista',[['1','1 ora'],['2','2 ore'],['3','3 ore'],['4','4 ore'],['6','6 ore'],['8','Giornata intera']],String(q.durata||QDUR[q.categoria]))}
+   ${SEL('qa_pr','Priorità',[['normale','Normale'],['urgente','Urgente']],q.priorita||'normale')}
+  </div><div style="margin-top:12px"><label for="qa_note">Note per il tecnico</label><textarea id="qa_note" rows="2">${esc(q.note||'')}</textarea></div></details>
+  <div class="actions qgo"><button class="pri" type="submit">${ic('check')}${isS?'Apri sopralluogo':'Apri intervento'}</button><button type="button" id="qaX">Annulla</button></div></form>`;
+  const keep=()=>{const v=id=>{const e=$('#'+id);return e?e.value:undefined};const set=(k,id)=>{const x=v(id);if(x!==undefined)q[k]=x};
+    set('segnalazione','qa_seg');set('cliente','qa_n');set('tel','qa_t');set('indirizzo','qa_i');set('comune','qa_c');set('prov','qa_p');set('committente','qa_cm');set('ordine','qa_o');set('tipo','qa_tipo');set('priorita','qa_pr');set('note','qa_note');set('impId','qa_imp');
+    const du=v('qa_dur');if(du&&+du!==QDUR[q.categoria])q.durata=+du;const nw=$('.qnew');if(nw)q._nuovo=nw.open};
+  const re=()=>{keep();vApri(p)};
+  const upCf=()=>{$('#qaCf').innerHTML=conflNote({id:'__q',tecnico:q.tecnico,data:q.data,ora:q.ora,durata:+(q.durata||QDUR[q.categoria]),prov:(c?c.prov:$('#qa_p')?.value)||'',comune:c?.comune||$('#qa_c')?.value||''})};upCf();
+  $('#app').querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{keep();q.categoria=b.dataset.qc;q.durata=undefined;vApri(p)});
+  $('#app').querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{q.data=b.dataset.qd;re()});
+  $('#app').querySelectorAll('[data-qh]').forEach(b=>b.onclick=()=>{q.ora=b.dataset.qh;re()});
+  $('#app').querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{q.tecnico=b.dataset.qt;re()});
+  $('#qa_d').onchange=e=>{if(e.target.value){q.data=e.target.value;re()}};$('#qa_h').onchange=e=>{if(e.target.value){q.ora=e.target.value;re()}};
+  const ch=$('#qaCh');if(ch)ch.onclick=()=>{keep();q.clienteId='';q.impId='';vApri(p);setTimeout(()=>$('#qa_s')?.focus(),50)};
+  const s=$('#qa_s');if(s){const draw=()=>{const t=s.value.trim().toLowerCase();q._s=s.value;const r=$('#qa_r');
+      const arr=t.length<2?[]:cliVis().filter(x=>[x.codice,x.nome,x.comune,x.tel,x.cf].filter(Boolean).join(' ').toLowerCase().includes(t)).slice(0,6);
+      r.innerHTML=arr.map(x=>`<button type="button" data-qcl="${esc(x.id)}"><b>${esc(x.nome)}</b> ${codB(x)}<span>${esc([x.indirizzo,x.comune].filter(Boolean).join(', '))}</span></button>`).join('')+(t.length>=2&&!arr.length?`<p class="hint" style="margin:8px 0 0">Nessun cliente trovato: compila "È un cliente nuovo" qui sotto.</p>`:'');
+      r.querySelectorAll('[data-qcl]').forEach(b=>b.onclick=()=>{keep();q.clienteId=b.dataset.qcl;q._s='';vApri(p)});
+      if(t.length>=2&&!arr.length){const nw=$('.qnew');if(nw&&!nw.open){nw.open=true;if(!$('#qa_n').value)$('#qa_n').value=s.value}}};
+    s.oninput=draw;draw()}
+  ['qa_c','qa_p'].forEach(id=>{const e=$('#'+id);if(e)e.onchange=()=>{keep();upCf()}});
+  $('#qaX').onclick=()=>{S.qa=null;go(p&&p.clienteId?'cliente':'pratiche',p&&p.clienteId?{curC:p.clienteId}:{})};
+  $('#qa').onsubmit=async e=>{e.preventDefault();keep();
+    let cl=S.clienti[q.clienteId];
+    if(!cl){if(!q.cliente||!q.indirizzo||!q.comune){const nw=$('.qnew');if(nw)nw.open=true;return toast('Scegli un cliente oppure scrivi nome, indirizzo e comune')}
+      cl={id:uid(),nome:q.cliente.trim(),tel:(q.tel||'').trim(),indirizzo:q.indirizzo.trim(),comune:q.comune.trim(),prov:(q.prov||'').trim().toUpperCase(),uso:'Civile abitazione',created:Date.now()};await saveCliente(cl)}
+    if(!q.data)return toast('Scegli il giorno');
+    const o=Object.assign({},p||{},{id:uid(),created:Date.now(),dati:(p&&p.dati)||{},done:[],clienteId:cl.id,cliente:cl.nome,cf:cl.cf||'',tel:cl.tel||'',indirizzo:cl.indirizzo,comune:cl.comune,prov:cl.prov||'',uso:cl.uso||'Civile abitazione',
+      categoria:q.categoria,segnalazione:q.categoria==='guasto'?(q.segnalazione||''):'',impId:q.categoria==='installazione'||q.categoria==='sopralluogo'?'':(q.impId||''),committente:q.committente||'',ordine:q.ordine||'',ricevuto:(p&&p.ricevuto)||oggi(),
+      tecnico:q.tecnico||'',data:q.data,ora:q.ora||'09:00',durata:+(q.durata||QDUR[q.categoria]),tipo:q.tipo||(S.imp[q.impId]?.tipo)||'cond_metano',intervento:(p&&p.intervento)||'Sostituzione generatore',priorita:q.priorita||'normale',note:q.note||''});
+    delete o._src;delete o._s;delete o._nuovo;
+    await savePratica(o);if(o.tecnico)await addTec(cl.id,o.tecnico,(q.categoria==='sopralluogo'?'sopralluogo':'intervento')+' del '+fmtD(o.data));
+    const pv=S.prev[o.preventivoId];if(pv&&!pv.praticaId){pv.praticaId=o.id;await put('preventivi/'+pv.id,pv)}const so=S.sopr[o.sopralluogoId];if(so&&!so.praticaId)await saveSopr(Object.assign({},so,{praticaId:o.id}));
+    S.qa=null;toast((q.categoria==='sopralluogo'?'Sopralluogo':'Intervento')+' aperto'+(o.tecnico?' e assegnato a '+tecOf(o).nome:': da assegnare'));go('pratica',{cur:o.id,tab:'riepilogo',draft:null})};
+}
+async function soprDaPratica(p){const d=p.dati||{},ex=S.sopr[p.soprId]||{};
+  const s=Object.assign({},ex,{id:ex.id||uid(),clienteId:p.clienteId,esecutore:'interno',tecnico:p.tecnico,data:p.data,praticaSop:p.id,created:ex.created||Date.now(),
+    v_marca:d.sp_v_marca||'',v_modello:d.sp_v_modello||'',v_anno:d.sp_v_anno||'',v_alim:d.sp_v_alim||'Metano',pos:d.sp_pos||'',fumi:d.sp_fumi||'',gas:d.sp_gas||'',cond:d.sp_cond||'',ele:d.sp_ele||'',
+    tipo:d.sp_tipo||p.tipo||'cond_metano',kw:d.sp_kw||'',esito:d.sp_esito||'ok',ore:d.sp_ore||'',extra:d.sp_extra||'',note:d.sp_note||''});
+  await saveSopr(s);p.soprId=s.id}
+function tDocS(p){const ok=curStep(p)>=SP(p).length,s=S.sopr[p.soprId],nf=(S.foto[p.id]||[]).length;
+  $('#tabc').innerHTML=`<div class="docs"><div class="${ok&&s?'rdy':''}"><h3>Esito del sopralluogo</h3><p>${ok&&s?`${esitoB(s)} · ${esc(TIPI[s.tipo]?.nome||'')}${s.ore?' · '+esc(s.ore)+' h di lavoro':''}${s.extra?'<br>Extra: '+esc(s.extra):''}`:'Pronto quando il tecnico completa gli step.'}</p>${ok&&s?`<button class="y" data-sop="${esc(s.id)}">Apri scheda completa</button>`:''}</div>
+   ${ok&&s&&s.esito!=='no'&&!isTec()?`<div class="rdy"><h3>E adesso?</h3><p>Prepara il preventivo o programma direttamente l'installazione.</p>${money()?`<button class="y" id="sPrev">${ic('calc')}Crea preventivo</button>`:''}<button class="pri" id="sInst">${ic('cal')}Programma installazione</button></div>`:''}
+   <div class="${nf?'rdy':''}"><h3>Rapporto fotografico</h3><p>${nf} foto.</p><button class="y" data-pdf="foto" ${nf?'':'disabled'}>${ic('dl')}Scarica foto</button>${sendB('foto',nf)}</div></div>${invHtml(p.invii)}`;
+  const a=$('#sPrev');if(a)a.onclick=()=>{const ex=Object.values(S.prev).find(x=>x.sopralluogoId===s.id);go('prev',{curP:ex?JSON.parse(JSON.stringify(ex)):prevDaSopr(s)})};
+  const b=$('#sInst');if(b)b.onclick=()=>{const c=S.clienti[p.clienteId]||{};go('nuova',{draft:{clienteId:c.id,categoria:'installazione',tipo:s.tipo,sopralluogoId:s.id,committente:p.committente,ordine:p.ordine,tecnico:p.tecnico,durata:s.ore?Math.min(8,Math.ceil(+s.ore)):undefined,dati:{v_marca:s.v_marca,v_modello:s.v_modello,v_anno:s.v_anno,v_alim:s.v_alim}}})}}
+
 /* ===== Dettaglio pratica ===== */
 async function vPratica(){
   const p=S.pratiche[S.cur];if(!p)return go('pratiche');
@@ -848,7 +963,7 @@ async function vPratica(){
 }
 /* ===== Economia ===== */
 const listino=p=>cfg().listino?.[p.committente]?.[p.tipo]||'';
-function ecoDef(p){const e=p.eco||{},t=tecOf(p),c=cfg();return{ricavo:e.ricavo??(S.sopr[p.sopralluogoId]?.esecutore==='esterno'&&S.sopr[p.sopralluogoId]?.compenso?+S.sopr[p.sopralluogoId].compenso:listino(p)),materiali:e.materiali??(matCost(p)||''),ore:e.ore??(p.durata||''),costoOra:e.costoOra??(t.costoOra||c.costoOra),km:e.km??'',smalt:e.smalt??'',esterno:e.esterno??'',altri:e.altri??''}}
+function ecoDef(p){const e=p.eco||{},t=tecOf(p),c=cfg();return{ricavo:e.ricavo??(p.categoria==='sopralluogo'?0:S.sopr[p.sopralluogoId]?.esecutore==='esterno'&&S.sopr[p.sopralluogoId]?.compenso?+S.sopr[p.sopralluogoId].compenso:listino(p)),materiali:e.materiali??(matCost(p)||''),ore:e.ore??(p.durata||''),costoOra:e.costoOra??(t.costoOra||c.costoOra),km:e.km??'',smalt:e.smalt??'',esterno:e.esterno??'',altri:e.altri??''}}
 function eco(p){const e=ecoDef(p),n=v=>+v||0,c=cfg();const man=n(e.ore)*n(e.costoOra),tr=n(e.km)*n(c.kmCosto);const v={mat:n(e.materiali),man,tr,smalt:n(e.smalt),est:n(e.esterno),altri:n(e.altri)};const costi=Object.values(v).reduce((a,b)=>a+b,0),r=n(e.ricavo);return Object.assign(v,{r,costi,m:r-costi,mp:r?(r-costi)/r*100:0})}
 const VOCI=[['mat','Materiali'],['man','Manodopera'],['tr','Trasferta'],['smalt','Smaltimento RAEE'],['est','Costi esterni'],['altri','Altri costi']];
 function tEco(p){
@@ -873,6 +988,7 @@ function tRiep(p){const d=p.dati||{},t=tecOf(p);
    ${(()=>{const s=S.sopr[p.sopralluogoId];return s?`<div class="card"><h3>Sopralluogo <small>${esc(fmtD(s.data))}</small></h3>${kv([['Eseguito da',soprBy(s)],['Esito',ESITI[s.esito]],['Lavori extra',s.extra]])}<div class="actions"><button class="sm" data-sop="${esc(s.id)}">Apri scheda sopralluogo</button></div></div>`:''})()}
    ${p.clienteId&&S.clienti[p.clienteId]?`<div class="card"><h3>Scheda cliente</h3><p class="hint" style="margin:0 0 10px">Storico interventi e sopralluoghi di ${esc(p.cliente)}.</p><button class="sm" data-cli="${esc(p.clienteId)}">${ic('cli')}Apri scheda cliente</button></div>`:''}</div>`}
 function tDoc(p){
+  if(p.categoria==='sopralluogo')return tDocS(p);
   if(p.categoria&&p.categoria!=='installazione')return tDocR(p);
   const d=p.dati||{},okD=curStep(p)>=SP(p).length,okT=(p.done||[]).includes('smontaggio')&&!d.noRitiro,nf=(S.foto[p.id]||[]).length;
   $('#tabc').innerHTML=`<div class="docs">
@@ -901,6 +1017,12 @@ function stepHtml(p,st,i,c){
     if(st.k==='smontaggio')body+=`<div class="chk"><label><input type="checkbox" data-f="noRitiro" ${d.noRitiro?'checked':''}> Nessuna caldaia da ritirare (nuovo impianto)</label></div>
       ${d.noRitiro?'':`<div class="grid">${F('v_marca','Marca *',d.v_marca)}${F('v_modello','Modello',d.v_modello)}${F('v_matr','Matricola *',d.v_matr)}${F('v_anno','Anno',d.v_anno,'number')}${F('v_peso','Peso stimato kg *',d.v_peso,'number','min="0" step="0.5"')}${F('v_alim','Alimentazione',d.v_alim||'Metano')}</div>`}`;
     if(st.k==='installazione')body+=`${catCald(p).length?`<div style="margin-bottom:12px"><label for="catpick">Scegli dal catalogo</label><select id="catpick" data-nosave="1"><option value="">— Caldaia installata —</option>${catCald(p).map(x=>`<option value="${esc(x.id)}" ${d.n_catId===x.id?'selected':''}>${esc(x.marca+' '+x.modello+(x.kw?' · '+x.kw+' kW':''))}${x.giacenza!=null?' · disp. '+esc(x.giacenza):''}</option>`).join('')}</select></div>`:''}<div class="grid">${F('n_marca','Marca *',d.n_marca)}${F('n_modello','Modello *',d.n_modello)}${F('n_matr','Matricola *',d.n_matr)}${F('n_kw','Potenza / portata termica kW *',d.n_kw,'number','min="0" step="0.1"')}${SEL('n_scarico','Tipo apparecchio / scarico',['Tipo C (camera stagna)','Tipo B (camera aperta)'],d.n_scarico)}${SEL('n_pos','Posizione',['Interno','Esterno','Incasso','Locale tecnico dedicato'],d.n_pos)}${F('n_cat','Codice catasto impianti (CIT)',d.n_cat)}</div>${matHtml(p)}`;
+    if(st.k==='rilievo'){const S2=(k,l,o)=>SEL(k,l,o,d[k]||'');body+=`<div class="grid">${F('sp_v_marca','Caldaia esistente – marca',d.sp_v_marca)}${F('sp_v_modello','Modello',d.sp_v_modello)}${F('sp_v_anno','Anno',d.sp_v_anno,'number')}
+      ${S2('sp_v_alim','Alimentazione',['Metano','GPL','Gasolio','Legna / pellet','Nessuna caldaia'])}${S2('sp_pos','Posizione',['Interno','Esterno','Incasso','Locale tecnico dedicato'])}${S2('sp_fumi','Scarico fumi',['A parete','Canna fumaria singola','Canna collettiva','Da realizzare'])}
+      ${S2('sp_gas','Tubazione gas',['Conforme','Da adeguare','Da realizzare'])}${S2('sp_cond','Scarico condensa',['Presente','Da realizzare','Non necessario'])}${S2('sp_ele','Corrente elettrica',['Presente','Da realizzare'])}</div><p class="hint">Tutto facoltativo: compila quello che vedi.</p>`}
+    if(st.k==='esito')body+=`<div class="qchips" role="group" aria-label="Esito" style="margin-bottom:14px">${Object.entries(ESITI).map(([k,l])=>`<button type="button" data-spe="${k}" aria-pressed="${d.sp_esito===k}">${esc(l)}</button>`).join('')}</div>
+      <div class="grid">${SEL('sp_tipo','Caldaia proposta',Object.entries(TIPI).map(([k,t])=>[k,t.nome]),d.sp_tipo||p.tipo||'cond_metano')}${F('sp_kw','Potenza kW',d.sp_kw,'number','step="0.1"')}${F('sp_ore','Ore di lavoro stimate',d.sp_ore,'number','step="0.5"')}</div>
+      <div style="margin-top:12px"><label for="sp_extra">Lavori e materiali extra</label><textarea id="sp_extra" rows="2" placeholder="Es. intubamento canna 6 m, nuovo scarico condensa">${esc(d.sp_extra||'')}</textarea></div><div style="margin-top:12px"><label for="sp_note">Note</label><textarea id="sp_note" rows="2">${esc(d.sp_note||'')}</textarea></div>`;
     if(st.k==='diagnosi')body+=`${p.segnalazione?`<p class="note" style="margin:0 0 12px">${ic('alert')}<span><b>Segnalazione:</b> ${esc(p.segnalazione)}</span></p>`:''}<div class="grid">${F('g_err','Codice di errore sul display',d.g_err)}${SEL('g_esito','Esito',Object.entries(ESITI_G),d.g_esito||'risolto')}</div>
       <div style="margin-top:12px"><label for="g_desc">Guasto riscontrato *</label><textarea id="g_desc" rows="2">${esc(d.g_desc||'')}</textarea></div><div style="margin-top:12px"><label for="g_lav">Lavoro eseguito *</label><textarea id="g_lav" rows="2">${esc(d.g_lav||'')}</textarea></div>${matHtml(p).replace('Materiali usati','Ricambi e materiali usati')}`;
     if(st.k==='collaudo'||st.k==='manut'){const dn=new Set(ckDone(p));body+=`<div class="actions" style="margin:0 0 8px;align-items:center"><span class="hint" style="margin:0;flex:1">Controlli per <b>${esc(tipoOf(p).nome.toLowerCase())}</b> · ${ckList(p).filter(k=>dn.has(k)).length} di ${ckList(p).length}</span><button class="sm" data-ckall="1">${ic('check')}Segna tutti</button></div><div class="chk ckl">${ckList(p).map(k=>`<label class="${dn.has(k)?'on':''}"><input type="checkbox" data-ck="${k}" ${dn.has(k)?'checked':''}> <span>${esc(CK[k])}${CK_OPT.includes(k)?' <em class="hint">(se applicabile)</em>':''}</span></label>`).join('')}</div>
@@ -922,6 +1044,7 @@ function bindSteps(p){
   let tm;
   app.querySelectorAll('.step input:not([type=file]):not([type=checkbox]):not([data-nosave]),.step textarea,.step select:not([id^=lab_]):not([data-nosave])').forEach(el=>el.addEventListener('change',()=>{p.dati[el.id]=el.value;clearTimeout(tm);tm=setTimeout(()=>savePratica(p).then(refresh),150)}));
   app.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{p.dati[el.dataset.f]=el.checked;savePratica(p).then(refresh)});
+  app.querySelectorAll('[data-spe]').forEach(b=>b.onclick=()=>{p.dati.sp_esito=b.dataset.spe;savePratica(p).then(refresh)});
   const cp=$('#catpick');if(cp)cp.onchange=async()=>{const x=S.cat[cp.value];if(!x)return;Object.assign(p.dati,{n_marca:x.marca,n_modello:x.modello,n_kw:x.kw||p.dati.n_kw,n_catId:x.id});if(!(p.materiali||[]).some(m=>m.cat===x.id)){p.materiali=[...(p.materiali||[]),{id:uid(),cat:x.id,descr:x.marca+' '+x.modello,qta:1}];await movCat(x.id,-1)}await savePratica(p);refresh()};
   const ma=$('#matAdd');if(ma)ma.onclick=async()=>{const id=$('#matSel').value,q=+$('#matQ').value||1;const x=S.cat[id];if(!x)return toast('Scegli un materiale');p.materiali=[...(p.materiali||[]),{id:uid(),cat:id,descr:x.marca?x.marca+' '+x.modello:x.modello,qta:q,um:x.um}];await movCat(id,-q);await savePratica(p);refresh()};
   app.querySelectorAll('[data-matdel]').forEach(b=>b.onclick=async()=>{const m=(p.materiali||[]).find(x=>x.id===b.dataset.matdel);if(!m)return;p.materiali=p.materiali.filter(x=>x!==m);if(m.cat)await movCat(m.cat,+m.qta);if(m.cat===p.dati.n_catId)p.dati.n_catId='';await savePratica(p);refresh()});
@@ -932,6 +1055,7 @@ function bindSteps(p){
   const complete=async(k,nota)=>{p.done=[...new Set([...(p.done||[]),k])];if(nota)p.skip=Object.assign({},p.skip,{[k]:nota});
     if(k==='smontaggio'&&!p.dati.noRitiro&&!p.ddtNum){const c=cfg();p.ddtNum=c.ddtNext+'/'+new Date().getFullYear();p.ddtData=oggi();await saveCfg(Object.assign(c,{ddtNext:c.ddtNext+1}))}
     if(k==='installazione'){p.dati.n_scarico=p.dati.n_scarico||'Tipo C (camera stagna)';p.dati.n_pos=p.dati.n_pos||'Interno'}
+    if(p.categoria==='sopralluogo'&&curStep(p)>=SP(p).length)await soprDaPratica(p);
     if(curStep(p)>=SP(p).length&&!p.chiusa){p.chiusa=oggi();await impiantoDaPratica(p);if(p.clienteId)sysMsg(p.clienteId,'Intervento del '+fmtD(p.data)+' completato da '+tecOf(p).nome+'. Documenti pronti.')}
     await savePratica(p);toast('Step completato');const nx=SP(p).find(s=>!(p.done||[]).includes(s.k));vPratica().then(()=>{if(nx){const e=$('#tabc').querySelector(`details[data-k="${nx.k}"]`);if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}}})};
   app.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>complete(SP(p)[+b.dataset.done].k));
@@ -1863,8 +1987,9 @@ document.addEventListener('click',e=>{if(S.noClick&&Date.now()-S.noClick<500)ret
   const v=t.closest('[data-v]');if(v&&v.dataset.v==='esci'){window.APP_LOGOUT();return}if(v){if(v.dataset.v==='commesse')S.cmA=null;go(v.dataset.v);return}
   if(t.closest('[data-new]')){go('nuova',{draft:null});return}
   if(t.closest('[data-newcli]')){go('cliente',{curC:'new'});return}
+  if(t.closest('[data-newsop]')&&!isEst()){go('nuova',{draft:{clienteId:S.curC,categoria:'sopralluogo'}});return}
   if(t.closest('[data-newsop]')){const tv=S.tecnici[0];go('sopr',{curS:{id:uid(),clienteId:S.curC,esecutore:isEst()?'esterno':'interno',azienda:isEst()?myAz():undefined,tecnico:isEst()?undefined:tv?.id,data:oggi()}});return}
-  if(t.closest('[data-newpcli]')){const c=S.clienti[S.curC];go('nuova',{draft:{clienteId:c.id,cliente:c.nome,cf:c.cf,tel:c.tel,indirizzo:c.indirizzo,comune:c.comune,prov:c.prov,uso:c.uso}});return}
+  if(t.closest('[data-newpcli]')){go('nuova',{draft:{clienteId:S.curC}});return}
   const ct=t.closest('[data-ctab]');if(ct){S.ctab=ct.dataset.ctab;vCliente();return}
   const mb=t.closest('.msk');if(mb){if(mb.dataset.on){mb.firstChild.textContent=maskV(mb.dataset.full,mb.dataset.mk);delete mb.dataset.on;return}mb.firstChild.textContent=mb.dataset.full;mb.dataset.on=1;setTimeout(()=>{if(mb.isConnected&&mb.dataset.on){mb.firstChild.textContent=maskV(mb.dataset.full,mb.dataset.mk);delete mb.dataset.on}},20000);return}
   if(t.closest('#bellB')){bellPanel();return}
