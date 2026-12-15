@@ -93,16 +93,64 @@ def split_path(path: str):
     return "/".join(parts[:-1]), parts[-1]
 
 
+# ---------------------------------------------------------------- cifratura dei dati personali
+# I campi sensibili sono salvati cifrati (Fernet, AES-128 + HMAC) e decifrati solo
+# per chi ha diritto a leggerli. Chiave: ENC_KEY (Fernet.generate_key()); in mancanza
+# viene derivata da JWT_SECRET (sconsigliato in produzione: cambiando JWT_SECRET i dati
+# non sarebbero più leggibili).
+import base64
+import hashlib
+
+from cryptography.fernet import Fernet, InvalidToken
+
+_ek = os.environ.get("ENC_KEY") or base64.urlsafe_b64encode(hashlib.sha256(("enc:" + JWT_SECRET).encode()).digest()).decode()
+FERNET = Fernet(_ek.encode())
+ENC_PREFIX = "enc1:"
+SENSITIVE = {"clienti": ("cf", "tel", "email"), "pratiche": ("cf", "tel")}
+
+
+def enc(col: str, d: Optional[dict]) -> Optional[dict]:
+    if not d or col not in SENSITIVE:
+        return d
+    d = dict(d)
+    for k in SENSITIVE[col]:
+        v = d.get(k)
+        if isinstance(v, str) and v and not v.startswith(ENC_PREFIX):
+            d[k] = ENC_PREFIX + FERNET.encrypt(v.encode()).decode()
+    return d
+
+
+def dec(col: str, d: Optional[dict]) -> Optional[dict]:
+    if not d or col not in SENSITIVE:
+        return d
+    d = dict(d)
+    for k in SENSITIVE[col]:
+        v = d.get(k)
+        if isinstance(v, str) and v.startswith(ENC_PREFIX):
+            try:
+                d[k] = FERNET.decrypt(v[len(ENC_PREFIX):].encode()).decode()
+            except InvalidToken:
+                d[k] = ""
+    return d
+
+
+async def next_codice() -> str:
+    r = await db.counters.find_one_and_update({"_id": "codcli"}, {"$inc": {"v": 1}}, upsert=True, return_document=True)
+    if r is None:
+        r = await db.counters.find_one({"_id": "codcli"})
+    return "CL-%05d" % int(r["v"])
+
+
 async def get_doc(col: str, did: str) -> Optional[dict]:
     r = await db.docs.find_one({"col": col, "id": did, "deleted": {"$ne": True}})
-    return r["data"] if r else None
+    return dec(col, r["data"]) if r else None
 
 
 async def list_docs(col: str, **where) -> list:
     q = {"col": col, "deleted": {"$ne": True}}
     for k, v in where.items():
         q["data." + k] = v
-    return [r["data"] async for r in db.docs.find(q)]
+    return [dec(col, r["data"]) async for r in db.docs.find(q)]
 
 
 async def write_doc(col: str, did: str, data: Optional[dict]):
@@ -114,7 +162,7 @@ async def write_doc(col: str, did: str, data: Optional[dict]):
     else:
         await db.docs.update_one(
             {"col": col, "id": did},
-            {"$set": {"data": data, "seq": seq, "deleted": False, "ts": time.time()}},
+            {"$set": {"data": enc(col, data), "seq": seq, "deleted": False, "ts": time.time()}},
             upsert=True,
         )
     return seq
@@ -471,6 +519,9 @@ async def doc_put(path: str, body: DocIn, ctx: Ctx = Depends(current)):
     col, did = split_path(path)
     old = await get_doc(col, did)
     new = await check_write(ctx, col, did, dict(body.data), old)
+    if col == "clienti" and new is not None:
+        # codice cliente assegnato dal server, progressivo e non modificabile
+        new["codice"] = (old or {}).get("codice") or await next_codice()
     seq = await write_doc(col, did, new)
     if col == "utenti":
         await db.auth.update_one({"_id": did}, {"$set": {"email": (new.get("email") or "").lower()}}, upsert=True)
@@ -498,7 +549,7 @@ async def doc_list(col: str, request: Request, ctx: Ctx = Depends(current)):
             q["data." + k[2:]] = v
     out = []
     async for r in db.docs.find(q):
-        d2 = await can_read(ctx, col, r["data"])
+        d2 = await can_read(ctx, col, dec(col, r["data"]))
         if d2 is not None:
             out.append({"id": r["id"], "data": d2})
     seq = (await db.counters.find_one({"_id": "seq"}) or {}).get("v", 0)
@@ -514,7 +565,7 @@ async def doc_changes(since: int, cols: str, ctx: Ctx = Depends(current)):
         if r.get("deleted"):
             out.append({"col": r["col"], "id": r["id"], "deleted": True})
             continue
-        d = await can_read(ctx, r["col"], r["data"])
+        d = await can_read(ctx, r["col"], dec(r["col"], r["data"]))
         out.append({"col": r["col"], "id": r["id"], "deleted": d is None, "data": d})
     if top == since:
         top = (await db.counters.find_one({"_id": "seq"}) or {}).get("v", since)
@@ -624,6 +675,15 @@ async def _indexes():
         await db.auth.create_index("email")
     except Exception:
         pass
+    # migrazione: codice ai clienti che non l'hanno e cifratura dei dati in chiaro
+    for col in ("clienti", "pratiche"):
+        async for r in db.docs.find({"col": col, "deleted": {"$ne": True}}).sort("data.created", 1):
+            d = dec(col, r["data"])
+            if col == "clienti" and not d.get("codice"):
+                d["codice"] = await next_codice()
+            elif enc(col, r["data"]) == r["data"]:
+                continue
+            await write_doc(col, r["id"], d)
 
 
 # In locale (o in un unico container) il backend può servire anche il frontend statico.

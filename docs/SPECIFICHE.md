@@ -151,6 +151,11 @@ Campanella in alto: promemoria personali (testo, data e ora, collegamento alla p
 ### 4.18 Invio documenti
 Di.Co, DDT, rapporti e preventivi si inviano dalla scheda: destinatario cliente, committente (email in Impostazioni › Contatti committenti) o altro. Canali: condivisione del PDF dal telefono (WhatsApp, email…), WhatsApp (link con testo pronto), email. Nell'app con server l'email parte dal server con il PDF allegato (variabili `SMTP_*`); senza SMTP si apre il programma di posta. Ogni invio è registrato nella pratica (sezione Invii).
 
+### 4.19 Codice cliente e dati riservati
+- Ogni cliente ha un **codice cliente** progressivo (CL-00001), assegnato dal server alla creazione e non modificabile; i clienti già presenti lo ricevono all'avvio. Si vede in elenco, scheda, ricerca, pratica e nei PDF (Di.Co, DDT, rapporti); si può cercare per codice.
+- Codice fiscale/P.IVA, telefono ed email sono **oscurati nelle anteprime** (elenco clienti, scheda, riepilogo pratica): si vedono toccando il valore, per 20 secondi. Il tecnico chiama il cliente con il pulsante "Chiama" senza vedere il numero in chiaro.
+- Sul server gli stessi campi (clienti: cf, tel, email; pratiche: cf, tel) sono **salvati cifrati** (Fernet) con la chiave `ENC_KEY` e decifrati solo per chi ha diritto a leggerli.
+
 ## 5. Stato dello sviluppo
 
 **Già fatto in questo repository**

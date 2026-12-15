@@ -60,3 +60,11 @@ P(A,'catalogo/k1',{'id':'k1','cat':'materiale','modello':'Kit fumi','costo':45,'
 P(A,'preventivi/pv1',{'id':'pv1','num':'P1/2026','righe':[]});P(A,'fatture/f1',{'id':'f1','num':'1'})
 print('sup preventivi',ids(Sv,'preventivi'),'fatture',ids(Sv,'fatture'),'sup cat costo?','costo' in Sv.get('/api/db/doc/catalogo/k1').json()['data'])
 print('sup scrive fattura',P(Sv,'fatture/f2',{'id':'f2'}).status_code)
+# --- codice cliente e cifratura
+import asyncio
+P(A,'clienti/c20',{'id':'c20','nome':'Anna','cf':'VRDNNA80A41H501X','tel':'3331112222','email':'anna@x.it','codice':'FALSO'})
+d=A.get('/api/db/doc/clienti/c20').json()['data'];print('codice',d['codice'],'cf in chiaro per chi legge',d['cf']=='VRDNNA80A41H501X')
+raw=asyncio.get_event_loop().run_until_complete(server.db.docs.find_one({'col':'clienti','id':'c20'}))['data']
+print('nel database cifrato',raw['cf'].startswith('enc1:') and raw['tel'].startswith('enc1:') and 'anna@x.it' not in str(raw))
+d['codice']='CL-99999';d['nome']='Anna V';P(A,'clienti/c20',d);print('codice immutabile',A.get('/api/db/doc/clienti/c20').json()['data']['codice'])
+print('lista decifrata',[x['data'].get('tel') for x in A.get('/api/db/list/clienti').json()['docs'] if x['id']=='c20'])

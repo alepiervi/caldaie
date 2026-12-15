@@ -38,6 +38,7 @@ In alternativa il frontend gira da solo (`cd frontend && yarn && yarn start`, po
 | `MONGO_URL` | `mongodb://localhost:27017` | |
 | `DB_NAME` | `caldaie` | |
 | `JWT_SECRET` | — | **obbligatoria in produzione**, stringa lunga e casuale |
+| `ENC_KEY` | derivata da JWT_SECRET | chiave Fernet per cifrare CF, telefono ed email dei clienti. **Generala una volta e non cambiarla** (vedi `.env.example`) |
 | `COOKIE_SECURE` | `1` | `0` solo in locale senza https |
 | `UPLOAD_DIR` | `backend/uploads` | cartella dei file caricati (foto, PDF, audio) |
 | `SERVE_FRONTEND` | `0` | `1` per servire anche `frontend/public` |

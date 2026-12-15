@@ -80,3 +80,6 @@ Magazzino = pratiche con `ddtNum`, senza `noRitiro`, senza `conf`, non annullate
 
 ## promemoria (per utente: data/users/{uid}/promemoria)
 `items[]{id, t, ts, link (id pratica), fatto}`
+
+## clienti (campo aggiunto)
+`codice` — CL-00001, progressivo assegnato dal server (contatore `counters/codcli`), non modificabile. `cf`, `tel`, `email` salvati cifrati nel database (prefisso `enc1:`), restituiti in chiaro dalle API.
