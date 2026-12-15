@@ -262,7 +262,7 @@ async def check_write(ctx: Ctx, col: str, did: str, new: Optional[dict], old: Op
         if not ctx.staff or (new is None and r != "admin"):
             raise no
         return new
-    if col == "tecnici" and not ctx.staff:
+    if col in ("tecnici", "assenze") and not ctx.staff:
         raise no
     if col in MONEY_ONLY and not ctx.money:
         raise no
