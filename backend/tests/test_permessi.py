@@ -55,3 +55,8 @@ P(Sv,'config/azienda',{'rs':'HACK','ddtNext':5});print('cfg after sup',A.get('/a
 # inactive
 d=A.get('/api/db/doc/utenti/u_t').json()['data'];d['attivo']=False;P(A,'utenti/u_t',d);print('inactive',T.get('/api/auth/me').status_code)
 print('login wrong',TestClient(server.app).post('/api/auth/login',json={'email':'boss@x.it','password':'no'}).status_code,'ok',TestClient(server.app).post('/api/auth/login',json={'email':'BOSS@x.it','password':'password1'}).status_code)
+# --- blocco 2: catalogo, preventivi, fatture
+P(A,'catalogo/k1',{'id':'k1','cat':'materiale','modello':'Kit fumi','costo':45,'prezzo':90,'giacenza':3})
+P(A,'preventivi/pv1',{'id':'pv1','num':'P1/2026','righe':[]});P(A,'fatture/f1',{'id':'f1','num':'1'})
+print('sup preventivi',ids(Sv,'preventivi'),'fatture',ids(Sv,'fatture'),'sup cat costo?','costo' in Sv.get('/api/db/doc/catalogo/k1').json()['data'])
+print('sup scrive fattura',P(Sv,'fatture/f2',{'id':'f2'}).status_code)

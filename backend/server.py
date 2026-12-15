@@ -68,7 +68,9 @@ HIDE = {
     "tecnici": ["costoOra"],
     "config": ["listino", "costoOra", "kmCosto"],
     "sopralluoghi": ["compenso", "iva", "stato_inc", "data_inc", "fatt"],
+    "catalogo": ["costo", "prezzo"],
 }
+MONEY_ONLY = {"preventivi", "fatture"}  # collezioni visibili solo a chi vede i compensi
 CONFIG_OPEN_KEYS = {"ddtNext", "confNext", "tr_nome", "tr_piva", "tr_albo", "tr_targa"}
 
 
@@ -202,6 +204,10 @@ async def can_read(ctx: Ctx, col: str, d: dict) -> Optional[dict]:
     r = ctx.ruolo
     if col.startswith("data/users/"):
         return d if col == f"data/users/{ctx.uid}" else None
+    if col in MONEY_ONLY and not ctx.money:
+        return None
+    if r == "esterno" and col == "catalogo":
+        return None
     if r == "esterno":
         m = await ctx.mine()
         ok = (
@@ -258,6 +264,17 @@ async def check_write(ctx: Ctx, col: str, did: str, new: Optional[dict], old: Op
         return new
     if col == "tecnici" and not ctx.staff:
         raise no
+    if col in MONEY_ONLY and not ctx.money:
+        raise no
+    if col == "catalogo":
+        if ctx.staff:
+            pass
+        elif r == "tecnico" and old and new is not None:  # il tecnico scarica solo la giacenza
+            base = dict(old)
+            base["giacenza"] = new.get("giacenza", old.get("giacenza"))
+            return base
+        else:
+            raise no
     if col == "config":
         if r == "admin":
             return new
