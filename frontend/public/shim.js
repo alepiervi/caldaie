@@ -251,14 +251,14 @@
   }
 
   const css = document.createElement('style');
-  css.textContent = `#auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#2340ff,#5b21b6)}
+  css.textContent = `#auth{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#00917e,#1c2125)}
   .authc{width:min(100%,420px);background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:22px;padding:28px;display:grid;gap:12px;box-shadow:0 30px 60px -20px #0008}
-  .authb{display:flex;gap:10px;align-items:center;margin-bottom:6px}.authb b{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ffb020;color:#1f1500}
+  .authb{display:flex;gap:10px;align-items:center;margin-bottom:6px}.authb b{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#00917e;color:#fff}
   .authb span{font-weight:800}.authb small{display:block;font-weight:500;color:var(--mut,#5b6478);font-size:13px}
   .authc h1{font-size:28px;margin:4px 0 0}.authc p{margin:0;color:var(--mut,#5b6478)}.authc label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut,#5b6478)}
   .authc small{color:var(--mut,#5b6478)}.aerr{color:#e5484d!important;font-weight:600;min-height:1em}.authc button{min-height:48px;font-size:16px}
   #netb{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;padding:8px 16px;border-radius:99px;font-size:14px;font-weight:700;box-shadow:0 10px 24px -10px #0008;color:#fff;background:#e5484d;max-width:calc(100% - 20px);text-align:center}
-  #netb.sync{background:#3355ff}@media(max-width:600px){#netb{bottom:calc(84px + env(safe-area-inset-bottom))}}`;
+  #netb.sync{background:#007d6b}@media(max-width:600px){#netb{bottom:calc(84px + env(safe-area-inset-bottom))}}`;
   document.head.append(css);
 
   window.claude = {

@@ -486,6 +486,28 @@ tr.lowst td{background:color-mix(in srgb,var(--bad) 7%,var(--card))}
 @media(max-width:600px){.qgo{bottom:76px;z-index:3}}
 @media(max-width:700px){.qcat{grid-template-columns:repeat(2,minmax(0,1fr))}.qa section,.qa .qmore{padding:14px}.qgo .pri{flex:1}}
 </style>
+<style id="tema-verde">
+/* Tema ispirato ai colori Vaillant: verde, antracite, bianco */
+:root{--vg:#00917e;--vgd:#006b5d;--ant:#2b3238;--bg:light-dark(#f2f5f4,#0e1213);--card:light-dark(#ffffff,#161c1e);--ink:light-dark(#1c2327,#eef3f1);--mut:light-dark(#5d686f,#9fb0b3);--line:light-dark(#dde4e1,#2a3336);--panel:light-dark(#ebf1ef,#1c2427);--pri:light-dark(#007d6b,#2bc0a6);--vio:#4f5d66}
+:focus-visible{outline-color:var(--vg)}
+button.pri{color:light-dark(#fff,#062b25)}
+button.y,.up label.btn{background:light-dark(#e3f3ef,#173a34);border-color:light-dark(#b9e0d7,#24564d);color:light-dark(#005a4d,#9fe6d8)}
+button.y:hover{background:light-dark(#d2ece6,#1d4840)}
+aside{background:linear-gradient(180deg,#2f373d 0%,#1c2125 100%)}
+.brand b{background:var(--vg);color:#fff}
+.brand small,#note{color:#a5b3ba}#note{border-top-color:#ffffff1f}
+aside nav button{color:#d5dde1}
+aside nav button:hover{background:#ffffff14;color:#fff}
+aside nav button[aria-current=true],aside nav button[aria-current=true]:hover{background:color-mix(in srgb,var(--vg) 30%,transparent);color:#fff;box-shadow:inset 4px 0 0 #3fd1b6}
+.kpi div:nth-child(5n+1){background:#007d6b}.kpi div:nth-child(5n+2){background:#2f3a41}.kpi div:nth-child(5n+3){background:#0b6e80}.kpi div:nth-child(5n+4){background:#4c6b2f}.kpi div:nth-child(5n){background:#5a4b7a}
+.wk .dh.today,.mo .c.today .n{background:var(--pri);color:#fff}.wk .dh.today b{color:#fff}
+.bdg{background:#e8590c;color:#fff}
+.av{background:linear-gradient(135deg,#00917e,#2b3238)}
+.mrow.me .bub{background:light-dark(#d9f0eb,#143a34)}
+.step.cur .n{background:var(--pri);color:#fff}
+.bellb .bdg{background:#e8590c}
+.cod{background:color-mix(in srgb,var(--pri) 12%,var(--card))}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
@@ -1671,7 +1693,7 @@ async function sysMsg(cid,t,extra){const ts=Date.now();const m={id:uid(),cid,a:'
 async function ensureChat(cid){if(S.chat[cid])return;const c=S.clienti[cid];await sysMsg(cid,'Chat creata per '+(c?.nome||'il cliente')+': dentro ci sono amministrazione, supervisor e i tecnici assegnati.',{created:Date.now(),tec:[]})}
 async function addTec(cid,tid,motivo){if(!cid||!tid||!S.clienti[cid])return;if(!S.chat[cid])await ensureChat(cid);const meta=S.chat[cid];if((meta.tec||[]).includes(tid))return;const t=S.tecnici.find(x=>x.id===tid);await sysMsg(cid,(t?.nome||'Un tecnico')+' è stato aggiunto alla chat ('+motivo+').',{tec:[...(meta.tec||[]),tid]})}
 
-const RCOL={admin:'#3355ff',ufficio:'#0d9488',supervisor:'#7c3aed',tecnico:'#f97316'};
+const RCOL={admin:'#007d6b',ufficio:'#0d9488',supervisor:'#7c3aed',tecnico:'#f97316'};
 let AS=null,DICT=null,MSUB=null;
 const chatClienti=()=>{const all=Object.values(S.clienti);if(!isTec())return all;const mine=new Set(plist().map(p=>p.clienteId));Object.values(S.chat).forEach(m=>{if((m.tec||[]).includes(myTec()))mine.add(m.cid)});Object.values(S.sopr).forEach(s=>{if(s.tecnico===myTec())mine.add(s.clienteId)});return all.filter(c=>mine.has(c.id))};
 const unread=cid=>{const m=S.chat[cid];return m&&m.last&&m.last.tipo!=='sys'&&m.last.a!==S.me?.id&&(m.last.ts||0)>(S.letture[cid]||0)};
@@ -1901,7 +1923,7 @@ function mk(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'
     h(t,s=14){o.need(10);doc.setFont('helvetica','bold');doc.setFontSize(s);doc.text(t,X,y);y+=s*.5+2},
     p(t,s=9.5,b=false){doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(s);for(const l of doc.splitTextToSize(String(t),W)){o.need(5);doc.text(l,X,y);y+=s*.45}y+=1.5},
     kv(rows){doc.setFontSize(9.5);for(const [k,v] of rows){const ls=doc.splitTextToSize(String(v||'—'),W-52);o.need(ls.length*4.5+1);doc.setFont('helvetica','bold');doc.text(k,X,y);doc.setFont('helvetica','normal');doc.text(ls,X+52,y);y+=ls.length*4.3+1.2}y+=2},
-    box(t){o.need(9);doc.setFillColor(255,216,74);doc.rect(X,y-4.5,W,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(t,X+2,y);y+=6},
+    box(t){o.need(9);doc.setFillColor(214,239,234);doc.rect(X,y-4.5,W,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(t,X+2,y);y+=6},
     line(){doc.setDrawColor(200);doc.line(X,y,X+W,y);y+=4},
     need(h){if(y+h>282){doc.addPage();y=16}},
     get y(){return y},set y(v){y=v}};
