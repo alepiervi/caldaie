@@ -161,6 +161,14 @@ Una sola schermata con 4 scelte: **cosa** (Sopralluogo, Installazione, Manutenzi
 
 Il **sopralluogo interno** è una pratica di categoria `sopralluogo` (va in agenda, in "Oggi", si assegna come gli interventi) con 3 step: foto del posto (locale tecnico e caldaia esistente obbligatorie), cosa hai trovato (tutto facoltativo), esito e proposta (esito obbligatorio). Alla chiusura crea la scheda in `sopralluoghi` (collegata con `praticaSop`) e nella scheda Documenti propone "Crea preventivo" e "Programma installazione". Il sopralluogo dell'azienda esterna resta come prima.
 
+### 4.21 Periodo Da/A ed esportazione Excel
+- **Analytics**, **Clienti** e **Documenti** hanno il filtro a calendario **Da / A** (più scorciatoie: Questo mese, Ultimi 3 mesi, Anno corrente, Anno precedente, Tutto). Clienti: criterio "con sopralluoghi o interventi nel periodo" oppure "creati nel periodo". Analytics: grafico mensile sul periodo scelto (massimo 24 mesi); i sopralluoghi non entrano nei margini.
+- **Scarica Excel** (.xlsx, SheetJS 0.18.5 caricato al bisogno), con filtri automatici, date e importi in formato Excel:
+  - Clienti (lista filtrata): codice, anagrafica completa, sopralluoghi, interventi, ultimo intervento.
+  - DDT (da Documenti, rispetta il periodo; da Magazzino RAEE, tutto): fogli DDT ritiro, DDT conferimento, Caldaie conferite.
+  - Analytics: Riepilogo, Interventi con tutte le voci di costo, Per committente, Per tecnico, Per tipo caldaia, Aziende esterne.
+- Non disponibile per tecnici e aziende esterne.
+
 ## 5. Stato dello sviluppo
 
 **Già fatto in questo repository**

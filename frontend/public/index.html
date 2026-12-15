@@ -486,6 +486,15 @@ tr.lowst td{background:color-mix(in srgb,var(--bad) 7%,var(--card))}
 @media(max-width:600px){.qgo{bottom:76px;z-index:3}}
 @media(max-width:700px){.qcat{grid-template-columns:repeat(2,minmax(0,1fr))}.qa section,.qa .qmore{padding:14px}.qgo .pri{flex:1}}
 </style>
+<style>
+.rng{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:0 0 16px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.rngd{display:flex;gap:10px}.rngd label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mut);margin:0}
+.rngd input{width:auto;min-height:44px}
+.qchips.sm button{min-height:40px;padding:0 12px;font-size:14px}
+.rngc{display:flex;gap:8px;align-items:center;margin:0;font-size:15px;color:var(--ink);font-weight:600}.rngc input[type=checkbox]{width:22px;height:22px}.rngc select{min-height:42px;width:auto}
+button.xl{display:inline-flex;gap:8px;align-items:center;background:light-dark(#e6f4ea,#173322);border-color:light-dark(#b7dfc3,#2a5a3b);color:light-dark(#1d6b37,#9fe3b5)}
+@media(max-width:600px){.rngd{width:100%}.rngd label{flex:1}.rngd input{width:100%}}
+</style>
 <style id="tema-verde">
 /* Tema ispirato ai colori Vaillant: verde, antracite, bianco */
 :root{--vg:#00917e;--vgd:#006b5d;--ant:#2b3238;--bg:light-dark(#f2f5f4,#0e1213);--card:light-dark(#ffffff,#161c1e);--ink:light-dark(#1c2327,#eef3f1);--mut:light-dark(#5d686f,#9fb0b3);--line:light-dark(#dde4e1,#2a3336);--panel:light-dark(#ebf1ef,#1c2427);--pri:light-dark(#007d6b,#2bc0a6);--vio:#4f5d66}
@@ -1101,12 +1110,18 @@ const soprChip=s=>s.esecutore==='esterno'?`<span class="chip" style="--c:#64748b
 const esitoB=s=>`<span class="st ${s.esito==='ok'?'completata':s.esito==='adeg'?'in_corso':''}" ${s.esito==='no'?'style="background:var(--bad);color:var(--bg)"':''}>${esc(ESITI[s.esito]||'Da valutare')}</span>`;
 function vClienti(){
   const q=S.qc.toLowerCase(),pl=plist(),so=Object.values(S.sopr);
-  const arr=cliVis().filter(c=>!q||[c.codice,c.nome,c.comune,c.tel,c.cf,c.email].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
+  const rg=rngDef('cl'),crit=S.clCrit||'att',haR=rg.da||rg.a;
+  const att=c=>crit==='new'?inRng(c.created?ymd(new Date(c.created)):'',rg):pl.some(p=>p.clienteId===c.id&&inRng(p.data,rg))||so.some(s=>s.clienteId===c.id&&inRng(s.data,rg))||inRng(c.created?ymd(new Date(c.created)):'',rg);
+  const arr=cliVis().filter(c=>(!q||[c.codice,c.nome,c.comune,c.tel,c.cf,c.email].join(' ').toLowerCase().includes(q))&&(!haR||att(c))).sort((a,b)=>a.nome.localeCompare(b.nome));
   const unl=pl.filter(p=>!p.clienteId||!S.clienti[p.clienteId]);
   $('#app').innerHTML=`<div class="bar"><input id="qc" type="search" placeholder="Cerca codice cliente, nome, comune, telefono, codice fiscale" value="${esc(S.qc)}"></div>
+  ${rngBar('cl',`<label class="rngc">${SEL('clCrit','',[['att','Con sopralluoghi o interventi nel periodo'],['new','Creati nel periodo']],crit).replace(/<label[^>]*><\/label>/,'')}</label>`)}
+  <p class="hint" style="margin:-6px 0 12px">${arr.length} clienti${haR?' · '+esc(rngTxt(rg)):''}</p>
   ${unl.length&&!isEst()?`<div class="card" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span>${unl.length} pratiche non sono collegate a una scheda cliente.</span><button class="sm" id="link">Crea le schede mancanti</button></div>`:''}
   ${arr.length?`<div class="scroll"><table class="stack"><thead><tr><th>Codice</th><th>Cliente</th><th>Comune</th><th>Telefono</th><th>Ultimo sopralluogo</th><th>Interventi</th><th>Ultimo intervento</th></tr></thead><tbody>${arr.map(c=>{const ps=pl.filter(p=>p.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')),ss=so.filter(s=>s.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
     return `<tr class="row" data-cli="${esc(c.id)}"><td>${codB(c)||'<span class="hint">—</span>'}</td><td><b>${esc(c.nome)}</b>${c.daEsterno&&!isEst()?` <span class="chip" style="--c:#64748b;margin-left:4px">da ${esc(c.azienda)}</span>`:''}</td><td>${esc(c.comune)}${c.prov?' ('+esc(c.prov)+')':''}</td><td>${c.tel?esc(maskV(c.tel,'tel')):''}</td><td>${ss[0]?esitoB(ss[0])+' <span class="hint">'+esc(fmtD(ss[0].data))+'</span>':'<span class="hint">Nessuno</span>'}</td><td>${ps.length}</td><td>${ps[0]?esc(fmtD(ps[0].data))+' <span class="st '+stato(ps[0])+'">'+STL[stato(ps[0])]+'</span>':''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nessun cliente. Crea il primo con “Nuovo cliente”, oppure crea una pratica: la scheda cliente nasce da sola.</div>'}`;
+  bindRng('cl',vClienti);const cc=$('#clCrit');if(cc)cc.onchange=e=>{S.clCrit=e.target.value;vClienti()};
+  if(!isTec()&&!isEst()){const ta=$('#topact');if(ta&&!$('#xCl'))ta.insertAdjacentHTML('afterbegin',xBtn('xCl'));const xb=$('#xCl');xb.disabled=!arr.length;xb.onclick=()=>xlsClienti(arr)}
   $('#qc').oninput=e=>{S.qc=e.target.value;const p=e.target.selectionStart;vClienti();const i=$('#qc');i.focus();i.setSelectionRange(p,p)};
   const lk=$('#link');if(lk)lk.onclick=async()=>{lk.disabled=true;const byName={};Object.values(S.clienti).forEach(c=>byName[(c.nome||'').toLowerCase()]=c);
     for(const p of unl){const k=(p.cliente||'').toLowerCase();let c=byName[k];if(!c){c={id:uid(),nome:p.cliente,cf:p.cf,tel:p.tel,indirizzo:p.indirizzo,comune:p.comune,prov:p.prov,uso:p.uso,created:Date.now()};await saveCliente(c);byName[k]=c}p.clienteId=c.id;await savePratica(p)}
@@ -1186,25 +1201,76 @@ function vSopr(){
     go('nuova',{draft:{clienteId:c.id,cliente:c.nome,cf:c.cf,tel:c.tel,indirizzo:c.indirizzo,comune:c.comune,prov:c.prov,uso:c.uso,tipo:s.tipo,sopralluogoId:s.id,durata:s.ore?Math.min(8,Math.ceil(+s.ore)):undefined,eco:s.compenso?{ricavo:+s.compenso}:undefined,committente:s.esecutore==='esterno'&&s.azienda?s.azienda:undefined,dati:{v_marca:s.v_marca,v_modello:s.v_modello,v_anno:s.v_anno,v_alim:s.v_alim}}})};
 }
 
+/* ===== Periodo Da/A ed esportazione Excel ===== */
+function rngDef(k){S.rng=S.rng||{};if(!S.rng[k]){const y=new Date().getFullYear();S.rng[k]=k==='an'?{da:y+'-01-01',a:y+'-12-31'}:{da:'',a:''}}return S.rng[k]}
+function rngBar(k,extra){const r=rngDef(k),y=new Date().getFullYear(),n=new Date(),P=[['mese','Questo mese',ymd(new Date(n.getFullYear(),n.getMonth(),1)),ymd(new Date(n.getFullYear(),n.getMonth()+1,0))],['3m','Ultimi 3 mesi',ymd(new Date(n.getFullYear(),n.getMonth()-2,1)),ymd(new Date(n.getFullYear(),n.getMonth()+1,0))],['anno','Anno '+y,y+'-01-01',y+'-12-31'],['prec','Anno '+(y-1),(y-1)+'-01-01',(y-1)+'-12-31'],['tutto','Tutto','','']];
+  return `<div class="rng" data-rng="${k}"><div class="rngd"><label>Da<input type="date" data-rd="da" value="${esc(r.da)}"></label><label>A<input type="date" data-rd="a" value="${esc(r.a)}"></label></div>
+   <div class="qchips sm">${P.map(([id,l,da,a])=>`<button type="button" data-rp="${da}|${a}" aria-pressed="${r.da===da&&r.a===a}">${l}</button>`).join('')}</div>${extra||''}</div>`}
+function bindRng(k,cb){const w=document.querySelector(`[data-rng="${k}"]`);if(!w)return;const r=rngDef(k);
+  w.querySelectorAll('[data-rd]').forEach(i=>i.onchange=()=>{r[i.dataset.rd]=i.value;if(r.da&&r.a&&r.a<r.da){const t=r.da;r.da=r.a;r.a=t}cb()});
+  w.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const [da,a]=b.dataset.rp.split('|');r.da=da;r.a=a;cb()})}
+const inRng=(d,r)=>!!d&&(!r.da||d>=r.da)&&(!r.a||d<=r.a);
+const rngTxt=r=>r.da||r.a?(r.da?'dal '+fmtD(r.da):'')+(r.da&&r.a?' ':'')+(r.a?'al '+fmtD(r.a):''):'tutto il periodo';
+const xD=s=>s?pd(s):'';
+async function xlsx(nome,sheets){
+  try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')}catch(e){return toast('Excel non disponibile: controlla la connessione')}
+  const wb=XLSX.utils.book_new();
+  sheets.forEach(s=>{const ws=XLSX.utils.aoa_to_sheet([s.head,...s.rows],{cellDates:true,dateNF:'dd/mm/yyyy'});
+    ws['!cols']=s.head.map((h,i)=>({wch:Math.min(45,Math.max(String(h).length+2,...s.rows.slice(0,300).map(r=>r[i] instanceof Date?11:String(r[i]??'').length+2)))}));
+    if(s.rows.length)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:s.rows.length,c:s.head.length-1}})};
+    const rg=XLSX.utils.decode_range(ws['!ref']);for(let R=1;R<=rg.e.r;R++)for(let C=0;C<=rg.e.c;C++){const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(!c)continue;if(c.t==='d')c.z='dd/mm/yyyy';else if(c.t==='n'&&(s.eur||[]).includes(C))c.z='#,##0.00 "€"';else if(c.t==='n'&&(s.pct||[]).includes(C))c.z='0.0"%"'}
+    XLSX.utils.book_append_sheet(wb,ws,s.name.slice(0,31))});
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
+  const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if(dl){try{await dl.save({filename:nome,data:blob});toast('File Excel scaricato')}catch(e){toast('Download annullato o non riuscito')}}else toast('Download non disponibile in questa vista')}
+const xBtn=(id,l)=>`<button type="button" class="xl" id="${id}"><svg class="i" viewBox="0 0 24 24"><path d="M4 3h11l5 5v13H4z"/><path d="M8 11l4 6M12 11l-4 6M14 3v5h6"/></svg>${l||'Scarica Excel'}</button>`;
+function cliRows(arr){const pl=plist(),so=Object.values(S.sopr);return arr.map(c=>{const ps=pl.filter(p=>p.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||'')),ss=so.filter(s=>s.clienteId===c.id);
+  return [c.codice||'',c.nome||'',c.cf||'',c.tel||'',c.email||'',c.indirizzo||'',c.comune||'',c.prov||'',c.uso||'',c.created?new Date(new Date(c.created).toDateString()):'',ss.length,ps.length,ps[0]?xD(ps[0].data):'',c.daEsterno?c.azienda||'':'' ]})}
+async function xlsClienti(arr){const r=rngDef('cl');await xlsx('Clienti '+oggi()+'.xlsx',[{name:'Clienti',head:['Codice','Nome / ragione sociale','CF / P.IVA','Telefono','Email','Indirizzo','Comune','Prov.','Destinazione d\'uso','Creato il','Sopralluoghi','Interventi','Ultimo intervento','Da azienda esterna'],rows:cliRows(arr)}].concat(r.da||r.a?[{name:'Filtro',head:['Periodo','Criterio'],rows:[[rngTxt(r),S.clCrit==='new'?'Clienti creati nel periodo':'Clienti con attività nel periodo']]}]:[]))}
+async function xlsDdt(all){const r=all?{da:'',a:''}:rngDef('doc'),c=cfg();
+  const rit=Object.values(S.pratiche).filter(p=>p.ddtNum&&!p.dati?.noRitiro&&inRng(p.ddtData,r)).sort((a,b)=>(a.ddtData||'').localeCompare(b.ddtData||''));
+  const conf=Object.values(S.conf).filter(x=>inRng(x.data,r)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  await xlsx('DDT RAEE '+oggi()+'.xlsx',[
+   {name:'DDT ritiro',head:['DDT n.','Data','Codice cliente','Cliente','Indirizzo','Comune','Prov.','Tecnico','Committente','N. ordine','Marca','Modello','Matricola','Anno','Alimentazione','Peso kg','Codice EER','Stato','DDT conferimento','Data conferimento'],
+    rows:rit.map(p=>{const d=p.dati||{},cf=p.conf&&S.conf[p.conf];return [p.ddtNum,xD(p.ddtData),codOf(p.clienteId),p.cliente,p.indirizzo,p.comune,p.prov||'',tecOf(p).nome,p.committente||'',p.ordine||'',d.v_marca||'',d.v_modello||'',d.v_matr||'',d.v_anno?+d.v_anno:'',d.v_alim||'',+d.v_peso||0,c.cer||'',cf?'Conferita':'In magazzino',cf?cf.num:'',cf?xD(cf.data):'']})},
+   {name:'DDT conferimento',head:['DDT n.','Data','Ora','Trasportatore','P.IVA trasportatore','Albo','Targa','Destinazione','Indirizzo destinazione','Autorizzazione','Codice EER','Raggruppamento','N. caldaie','Peso totale kg','Note'],
+    rows:conf.map(x=>[x.num,xD(x.data),x.ora||'',x.tr?.nome||'',x.tr?.piva||'',x.tr?.albo||'',x.tr?.targa||'',x.dest?.nome||'',x.dest?.ind||'',x.dest?.aut||'',x.cer||'',x.raggr||'',(x.items||[]).length,+x.pesoTot||0,x.note||''])},
+   {name:'Caldaie conferite',head:['DDT conferimento','Data','DDT ritiro','Cliente','Comune','Marca','Modello','Matricola','Anno','Peso kg'],
+    rows:conf.flatMap(x=>(x.items||[]).map(i=>[x.num,xD(x.data),i.ddt||'',i.cliente||'',i.comune||'',i.marca||'',i.modello||'',i.matr||'',i.anno?+i.anno:'',+i.peso||0]))},
+   {name:'Filtro',head:['Periodo'],rows:[[rngTxt(r)]]}])}
+async function xlsAnalytics(rows,ex){const r=rngDef('an'),T=rows.reduce((a,{e})=>{a.r+=e.r;a.c+=e.costi;return a},{r:0,c:0});
+  const g=f=>{const o={};rows.forEach(({p,e})=>{const k=f(p);(o[k]||=[k,0,0,0,0]);o[k][1]++;o[k][2]+=e.r;o[k][3]+=e.costi;o[k][4]+=e.m});return Object.values(o).sort((a,b)=>b[4]-a[4]).map(x=>[...x,x[2]?x[4]/x[2]*100:0])};
+  const gh=['','Interventi','Ricavi','Costi','Margine','Margine %'];
+  await xlsx('Analytics '+(r.da||'inizio')+' '+(r.a||oggi())+'.xlsx',[
+   {name:'Riepilogo',head:['Voce','Valore'],rows:[['Periodo',rngTxt(r)],['Solo interventi completati',S.apC?'Sì':'No'],['Interventi',rows.length],['Ricavi',T.r],['Costi',T.c],['Margine',T.r-T.c],['Margine %',T.r?(T.r-T.c)/T.r*100:0],['Margine medio per intervento',rows.length?(T.r-T.c)/rows.length:0]],eur:[1]},
+   {name:'Interventi',head:['Data','Codice cliente','Cliente','Comune','Committente','N. ordine','Tecnico','Lavoro','Tipo caldaia','Stato','Ricavo',...VOCI.map(v=>v[1]),'Costi totali','Margine','Margine %'],
+    rows:rows.map(({p,e})=>[xD(p.data),codOf(p.clienteId),p.cliente,p.comune,p.committente||'',p.ordine||'',tecOf(p).nome||'',CATEG[p.categoria||'installazione'],tipoOf(p).nome,STL[stato(p)],e.r,...VOCI.map(([k])=>e[k]),e.costi,e.m,e.mp]),eur:[10,11,12,13,14,15,16,17,18],pct:[19]},
+   {name:'Per committente',head:['Committente',...gh.slice(1)],rows:g(p=>p.committente||'—'),eur:[2,3,4],pct:[5]},
+   {name:'Per tecnico',head:['Tecnico',...gh.slice(1)],rows:g(p=>tecOf(p).nome||'Non assegnato'),eur:[2,3,4],pct:[5]},
+   {name:'Per tipo caldaia',head:['Tipo caldaia',...gh.slice(1)],rows:g(p=>tipoOf(p).nome),eur:[2,3,4],pct:[5]},
+   {name:'Aziende esterne',head:['Azienda','Cliente','Data sopralluogo','Importo','IVA %','Stato','Data incasso / scadenza','N. fattura'],rows:ex.map(s=>[s.azienda||'',S.clienti[s.clienteId]?.nome||'',xD(s.data),+s.compenso||0,+(s.iva??22),s.stato_inc==='incassato'?'Incassato':'Da incassare',xD(s.data_inc),s.fatt||'']),eur:[3]}])}
+
 /* ===== Analytics ===== */
 function vAnalytics(){
   const now=new Date(),y=now.getFullYear(),m=now.getMonth();
-  const from={mese:ymd(new Date(y,m,1)),'3m':ymd(new Date(y,m-2,1)),anno:y+'-01-01',tutto:''}[S.ap];
-  const rows=plist().filter(p=>(!S.apC||stato(p)==='completata')&&(!from||(p.data||'')>=from)).map(p=>({p,e:eco(p)}));
+  const rg=rngDef('an'),from=rg.da;
+  const rows=plist().filter(p=>(!S.apC||stato(p)==='completata')&&p.categoria!=='sopralluogo'&&inRng(p.data,rg)).map(p=>({p,e:eco(p)}));
+  const exAll=Object.values(S.sopr).filter(s=>s.esecutore==='esterno'&&+s.compenso&&inRng(s.data,rg));
   const T=rows.reduce((a,{e})=>{a.r+=e.r;a.c+=e.costi;VOCI.forEach(([k])=>a[k]=(a[k]||0)+e[k]);return a},{r:0,c:0});const M=T.r-T.c;
-  const ctrl=`<div class="bar"><div class="seg">${[['mese','Questo mese'],['3m','Ultimi 3 mesi'],['anno','Anno '+y],['tutto','Tutto']].map(([k,l])=>`<button data-ap="${k}" aria-pressed="${S.ap===k}">${l}</button>`).join('')}</div><label style="display:flex;flex:none;white-space:nowrap;gap:8px;align-items:center;margin:0 0 0 8px;color:var(--ink);font-size:15px"><input type="checkbox" id="apC" ${S.apC?'checked':''} style="width:22px;height:22px"> Solo interventi completati</label></div>`;
-  if(!rows.length){$('#app').innerHTML=ctrl+'<div class="empty">Nessun intervento nel periodo. I numeri arrivano dalla scheda Economia di ogni pratica e dal listino in Impostazioni.</div>';return bindAn()}
+  $('#topact').innerHTML=xBtn('xAn');const xa=$('#xAn');xa.disabled=!rows.length&&!exAll.length;xa.onclick=()=>xlsAnalytics(rows,exAll);
+  const ctrl=rngBar('an',`<label class="rngc"><input type="checkbox" id="apC" ${S.apC?'checked':''}> Solo interventi completati</label>`);
+  if(!rows.length){$('#app').innerHTML=ctrl+'<div class="empty">Nessun intervento '+esc(rngTxt(rg))+'. I numeri arrivano dalla scheda Economia di ogni pratica e dal listino in Impostazioni.</div>';return bindAn()}
   const grp=f=>{const g={};rows.forEach(({p,e})=>{const k=f(p);(g[k]||=({k,n:0,r:0,c:0,m:0,ore:0}));g[k].n++;g[k].r+=e.r;g[k].c+=e.costi;g[k].m+=e.m;g[k].ore+=e.man/(+ecoDef(p).costoOra||1)});return Object.values(g).sort((a,b)=>b.m-a.m)};
   const hbars=(arr,lab,color)=>{const mx=Math.max(1,...arr.map(x=>Math.abs(x.m)));return arr.map(x=>`<div class="brow w" style="--c:${color?color(x.k):'var(--ink)'}"><span title="${esc(lab(x.k))}">${color?'<span class="dot"></span> ':''}${esc(lab(x.k))}</span><i class="${x.m<0?'neg':''}" style="width:${Math.max(1,Math.abs(x.m)/mx*100)}%" title="${esc(lab(x.k))}: ricavi ${eur(x.r)}, costi ${eur(x.c)}, margine ${eur(x.m)} su ${x.n} interventi"></i><span>${eur(x.m)}</span></div>`).join('')};
   // mesi
-  const mesi=[];const n=S.ap==='mese'?1:S.ap==='3m'?3:S.ap==='anno'?m+1:12;for(let i=n-1;i>=0;i--){const d=new Date(y,m-i,1);mesi.push(ymd(d).slice(0,7))}
+  const ds=rows.map(x=>x.p.data).filter(Boolean).sort(),m0=(rg.da||ds[0]).slice(0,7),m1=(rg.a||ds[ds.length-1]).slice(0,7);const mesi=[];{let [yy,mo]=m0.split('-').map(Number);const [y1,mo1]=m1.split('-').map(Number);while((yy<y1||(yy===y1&&mo<=mo1))&&mesi.length<60){mesi.push(yy+'-'+String(mo).padStart(2,'0'));mo++;if(mo>12){mo=1;yy++}}}if(mesi.length>24)mesi.splice(0,mesi.length-24)
   const mm=mesi.map(k=>{const r=rows.filter(({p})=>(p.data||'').startsWith(k));return{k,n:r.length,r:r.reduce((a,x)=>a+x.e.r,0),m:r.reduce((a,x)=>a+x.e.m,0)}});
   const mmx=Math.max(1,...mm.map(x=>Math.abs(x.m)));
   const lowest=[...rows].sort((a,b)=>a.e.mp-b.e.mp);
   $('#app').innerHTML=ctrl+`<div class="kpi"><div class="hl"><b>${eur(M)}</b><span>Margine · ${T.r?(M/T.r*100).toFixed(0):0}% dei ricavi</span></div><div><b>${eur(T.r)}</b><span>Ricavi</span></div><div><b>${eur(T.c)}</b><span>Costi</span></div><div><b>${rows.length}</b><span>Interventi</span></div><div><b>${eur(M/rows.length)}</b><span>Margine medio per intervento</span></div></div>
-  <div class="card" style="margin-bottom:20px"><h3>Margine per mese <small>passa sopra una barra per i dettagli</small></h3>
+  <div class="card" style="margin-bottom:20px"><h3>Margine per mese <small>${esc(rngTxt(rg))}${mesi.length===24&&ds.length?' · ultimi 24 mesi':''} · passa sopra una barra per i dettagli</small></h3>
    <div style="display:grid;grid-template-columns:repeat(${mm.length},minmax(0,1fr));gap:6px;align-items:end;height:200px;border-bottom:1px solid var(--line)">${mm.map(x=>`<div style="display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center" title="${MESI[+x.k.slice(5)-1]} ${x.k.slice(0,4)}: ${x.n} interventi, ricavi ${eur(x.r)}, margine ${eur(x.m)}"><span style="font-size:12px;font-weight:700;margin-bottom:4px">${x.n?eur(x.m):''}</span><i style="display:block;height:${x.n?Math.max(2,Math.abs(x.m)/mmx*160):0}px;background:${x.m<0?'var(--bad)':'var(--pri)'};border-radius:4px 4px 0 0;max-width:56px;width:100%;margin:0 auto"></i></div>`).join('')}</div>
-   <div style="display:grid;grid-template-columns:repeat(${mm.length},minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut);text-align:center;margin-top:6px">${mm.map(x=>`<span>${MESI[+x.k.slice(5)-1].slice(0,3)}</span>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:repeat(${mm.length},minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut);text-align:center;margin-top:6px">${mm.map(x=>`<span>${MESI[+x.k.slice(5)-1].slice(0,3)}${mm.length>12||mm.some(z=>z.k.slice(0,4)!==mm[0].k.slice(0,4))?' '+x.k.slice(2,4):''}</span>`).join('')}</div>
    ${mm.some(x=>x.m<0)?'<p class="hint">In rosso i mesi in perdita.</p>':''}</div>
   <div class="cols">
    <div class="card"><h3>Margine per committente</h3>${hbars(grp(p=>p.committente||'—'),k=>k)}</div>
@@ -1212,13 +1278,13 @@ function vAnalytics(){
    <div class="card"><h3>Margine per tipo di caldaia</h3>${hbars(grp(p=>p.tipo),k=>TIPI[k]?.nome||k)}</div>
    <div class="card"><h3>Dove vanno i costi <small>${eur(T.c)}</small></h3>${VOCI.map(([k,l])=>`<div class="brow w"><span>${l}</span><i style="--c:var(--pri);width:${T.c?Math.max(1,T[k]/T.c*100):1}%" title="${l}: ${eur(T[k])}"></i><span>${T.c?(T[k]/T.c*100).toFixed(0):0}%</span></div>`).join('')}</div>
   </div>
-  ${(()=>{const ex=Object.values(S.sopr).filter(s=>s.esecutore==='esterno'&&+s.compenso&&(!from||(s.data||'')>=from));if(!ex.length)return '';const di=ex.filter(s=>s.stato_inc!=='incassato'),inc=ex.filter(s=>s.stato_inc==='incassato'),sum=a=>a.reduce((x,s)=>x+(+s.compenso||0),0);
+  ${(()=>{const ex=exAll;if(!ex.length)return '';const di=ex.filter(s=>s.stato_inc!=='incassato'),inc=ex.filter(s=>s.stato_inc==='incassato'),sum=a=>a.reduce((x,s)=>x+(+s.compenso||0),0);
    return `<div class="card" style="margin-top:20px"><h3>Lavori da aziende esterne <small>${ex.length} nel periodo · importi senza IVA</small></h3><div class="kpi" style="margin-bottom:14px"><div><b>${eur(sum(di))}</b><span>Da incassare (${di.length})</span></div><div><b>${eur(sum(inc))}</b><span>Incassati (${inc.length})</span></div></div>
    ${di.length?`<div class="scroll"><table class="stack"><thead><tr><th>Azienda</th><th>Cliente</th><th>Sopralluogo</th><th>Importo</th><th>Scadenza</th></tr></thead><tbody>${di.sort((a,b)=>(a.data_inc||a.data||'').localeCompare(b.data_inc||b.data||'')).map(s=>`<tr class="row" data-sop="${esc(s.id)}"><td><b>${esc(s.azienda)}</b></td><td>${esc(S.clienti[s.clienteId]?.nome||'')}</td><td>${esc(fmtD(s.data))}</td><td>${eur(s.compenso)}</td><td>${esc(fmtD(s.data_inc))}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`})()}
   <div class="card" style="margin-top:20px"><h3>Interventi dal margine più basso <small>i primi da controllare</small></h3><div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Committente</th><th>Data</th><th>Ricavo</th><th>Costi</th><th>Margine</th></tr></thead><tbody>${lowest.slice(0,10).map(({p,e})=>`<tr class="row" data-open="${esc(p.id)}"><td><b>${esc(p.cliente)}</b></td><td>${esc(p.committente)}</td><td>${esc(fmtD(p.data))}</td><td>${eur(e.r)}</td><td>${eur(e.costi)}</td><td style="font-weight:800;${e.m<0?'color:var(--bad)':''}">${eur(e.m)} · ${e.mp.toFixed(0)}%${e.m<0?' perdita':''}</td></tr>`).join('')}</tbody></table></div></div>`;
   bindAn();
 }
-function bindAn(){$('#apC').onchange=e=>{S.apC=e.target.checked;vAnalytics()}}
+function bindAn(){$('#apC').onchange=e=>{S.apC=e.target.checked;vAnalytics()};bindRng('an',vAnalytics)}
 
 /* ===== Assenze, sovrapposizioni, zone ===== */
 const TASS=['Ferie','Malattia','Permesso','Formazione','Altro'];
@@ -1552,7 +1618,7 @@ function vMag(){
   const it=magItems(),c=cfg();[...S.sel].forEach(id=>{if(!it.some(p=>p.id===id))S.sel.delete(id)});
   const sel=it.filter(p=>S.sel.has(p.id)),kg=a=>a.reduce((s,p)=>s+(+p.dati?.v_peso||0),0);
   const cs=Object.values(S.conf).sort((a,b)=>(b.data||'').localeCompare(a.data||'')||b.created-a.created);
-  $('#ttl').textContent='Magazzino RAEE';$('#sub').textContent='Caldaie ritirate in attesa del trasportatore';$('#topact').innerHTML='';
+  $('#ttl').textContent='Magazzino RAEE';$('#sub').textContent='Caldaie ritirate in attesa del trasportatore';$('#topact').innerHTML=xBtn('xMag','Excel DDT');$('#xMag').onclick=()=>xlsDdt(true);
   const gg=p=>Math.floor((Date.now()-pd(p.ddtData).getTime())/864e5);
   $('#app').innerHTML=`<div class="kpi"><div><b>${it.length}</b><span>Caldaie in magazzino</span></div><div><b>${kg(it)} kg</b><span>Peso stimato totale</span></div><div><b>${it.length?gg(it[0]):0}</b><span>Giorni della più vecchia</span></div><div><b>${cs.length}</b><span>Conferimenti fatti</span></div></div>
   <div class="card"><h3>In magazzino <small>seleziona le caldaie che il trasportatore ritira</small></h3>
@@ -1887,8 +1953,9 @@ function formTec(t){
 
 /* ===== Documenti ===== */
 function vDocumenti(){
-  const arr=plist().filter(p=>p.ddtNum||stato(p)==='completata').sort((a,b)=>(b.ddtData||b.chiusa||'').localeCompare(a.ddtData||a.chiusa||''));
-  $('#app').innerHTML=arr.length?`<div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Tecnico</th><th>Chiusura</th><th>DDT RAEE</th><th>Peso</th><th>Documenti</th></tr></thead><tbody>${arr.map(p=>{const t=tecOf(p),ok=stato(p)==='completata';return `<tr><td><b class="lnk" data-open="${esc(p.id)}" style="cursor:pointer">${esc(p.cliente)}</b><br><span class="hint">${esc(p.comune)}</span></td><td><span class="chip" style="--c:${col(t.colore)}"><span class="dot"></span>${esc(t.nome)}</span></td><td>${esc(fmtD(p.chiusa))||'In corso'}</td><td>${esc(p.ddtNum||'—')}</td><td>${p.ddtNum?esc(p.dati?.v_peso||'')+' kg':''}</td><td><div class="actions" style="margin:0">${ok?`<button class="sm y" data-pdf="dico" data-id="${esc(p.id)}">Di.Co</button>`:''}${p.ddtNum?`<button class="sm y" data-pdf="ddt" data-id="${esc(p.id)}">DDT</button>`:''}<button class="sm" data-pdf="foto" data-id="${esc(p.id)}">Foto</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nessun documento ancora: compaiono qui quando una pratica emette il DDT o viene chiusa.</div>';
+  const rg=rngDef('doc'),arr=plist().filter(p=>(p.ddtNum||stato(p)==='completata')&&(!(rg.da||rg.a)||inRng(p.ddtData||p.chiusa,rg))).sort((a,b)=>(b.ddtData||b.chiusa||'').localeCompare(a.ddtData||a.chiusa||''));
+  $('#topact').innerHTML=isTec()?'':xBtn('xDdt','Excel DDT');const xd=$('#xDdt');if(xd)xd.onclick=()=>xlsDdt();
+  $('#app').innerHTML=rngBar('doc')+(arr.length?`<div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Tecnico</th><th>Chiusura</th><th>DDT RAEE</th><th>Peso</th><th>Documenti</th></tr></thead><tbody>${arr.map(p=>{const t=tecOf(p),ok=stato(p)==='completata';return `<tr><td><b class="lnk" data-open="${esc(p.id)}" style="cursor:pointer">${esc(p.cliente)}</b><br><span class="hint">${esc(p.comune)}</span></td><td><span class="chip" style="--c:${col(t.colore)}"><span class="dot"></span>${esc(t.nome)}</span></td><td>${esc(fmtD(p.chiusa))||'In corso'}</td><td>${esc(p.ddtNum||'—')}</td><td>${p.ddtNum?esc(p.dati?.v_peso||'')+' kg':''}</td><td><div class="actions" style="margin:0">${ok?`<button class="sm y" data-pdf="dico" data-id="${esc(p.id)}">Di.Co</button>`:''}${p.ddtNum?`<button class="sm y" data-pdf="ddt" data-id="${esc(p.id)}">DDT</button>`:''}<button class="sm" data-pdf="foto" data-id="${esc(p.id)}">Foto</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Nessun documento ancora: compaiono qui quando una pratica emette il DDT o viene chiusa.</div>');bindRng('doc',vDocumenti);
 }
 
 /* ===== Impostazioni ===== */
