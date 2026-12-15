@@ -163,7 +163,7 @@ canvas.sig{width:100%;height:180px;border:2px dashed var(--line);border-radius:1
 .sw button[aria-pressed=true]{border-color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;z-index:9}
 </style>
-<div class="top"><div class="tt"><h1 id="ttl">Dashboard</h1><p id="sub"></p></div><div class="gs" role="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" type="search" placeholder="Cerca clienti, pratiche, matricole, tecnici…" autocomplete="off" aria-label="Ricerca globale"><div id="gr" hidden></div></div><div class="topr"><button class="bellb" id="bellB" aria-label="Avvisi e promemoria" title="Avvisi e promemoria"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button><div id="topact" class="actions" style="margin:0"></div></div></div>
+<div class="top"><div class="tt"><h1 id="ttl">Dashboard</h1><p id="sub"></p></div><div class="gs" role="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" type="search" placeholder="Cerca clienti, pratiche, matricole, tecnici…" autocomplete="off" aria-label="Ricerca globale"><div id="gr" hidden></div></div><div class="topr"><button class="bellb" id="helpB" aria-label="Guida di questa pagina" title="Guida di questa pagina"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button><button class="bellb" id="bellB" aria-label="Avvisi e promemoria" title="Avvisi e promemoria"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button><div id="topact" class="actions" style="margin:0"></div></div></div>
 <nav id="subnav" class="subnav" hidden aria-label="Sottosezioni"></nav>
 <main id="app"></main>
 </div>
@@ -513,6 +513,55 @@ button.xl{display:inline-flex;gap:8px;align-items:center;background:light-dark(#
 .semcard small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.35}
 @media(max-width:700px){.semcard{grid-template-columns:1fr}}
 </style>
+<style>
+/* giro del giorno */
+.mpbar{display:grid;gap:10px;margin-bottom:16px}
+.qchips.sm button .dot{background:var(--c)}
+.mpgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;margin-top:4px}
+.mpmap{height:420px;border-radius:12px;overflow:hidden;background:light-dark(#f4f7f6,#141b1d);border:1px solid var(--line)}
+.mpm{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;border:3px solid #fff;box-shadow:0 2px 6px #0006}.mpm.o{background:#2b3238}
+.mpl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mpl li{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--panel)}
+.mpl li>span:nth-child(2){flex:1}.mpl small{display:block;color:var(--mut);font-size:13px}
+.mn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c,var(--pri));color:#fff;font-weight:800;flex:none}
+.mpl li.o .mn{background:var(--ant,#2b3238)}
+.mpnp{display:grid;gap:6px;padding:10px;border-radius:12px;border:1px dashed var(--line);margin-bottom:8px}.mpnp small{display:block;color:var(--mut);font-size:13px}
+.mpin{display:flex;gap:8px}.mpin input{min-height:40px}
+a.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink)}
+a.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+@media(max-width:900px){.mpgrid{grid-template-columns:1fr}.mpmap{height:320px}}
+/* timbrature */
+.tb{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border-radius:14px;text-align:left;border:2px solid transparent}
+.tb.go{background:light-dark(#e3f3ef,#173a34);border-color:var(--pri);color:var(--ink)}
+.tb.stop{background:light-dark(#fff1e6,#3a2414);border-color:#e8590c;color:var(--ink)}
+.tb .tbi{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--pri);color:#fff;font-size:15px;flex:none}
+.tb.stop .tbi{background:#e8590c}
+.tb b{display:block;font-size:17px}.tb small{display:block;color:var(--mut);font-size:13px;font-weight:500}
+.tb.big{min-height:64px;margin-top:4px}
+.tbbar{max-width:460px;margin:4px 0 16px}
+.awcard{margin-bottom:20px}.aw{display:flex;flex-wrap:wrap;gap:10px}
+.awi{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px;border-radius:12px;border-left:5px solid var(--c)}.awi .dot{background:var(--c)}.awi small{display:block;color:var(--mut);font-size:13px;font-weight:500}
+/* guide */
+.ghero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px;border-radius:18px;background:linear-gradient(135deg,#007d6b,#2b3238);color:#fff;margin-bottom:16px}
+.ghero h2{margin:0 0 6px;font-size:24px}.ghero p{margin:0;max-width:640px;opacity:.92}
+.gprog{width:220px;height:10px;border-radius:9px;background:#ffffff33;overflow:hidden}.gprog i{display:block;height:100%;background:#3fd1b6}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.gcard{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start;gap:6px;justify-items:start;text-align:left;padding:18px;border-radius:16px;min-height:150px;border:1px solid var(--line);background:var(--card)}
+.gcard b{font-size:17px}.gcard>span:not(.gi){color:var(--mut);font-weight:500;font-size:14px}.gcard small{color:var(--mut);font-size:13px;margin-top:auto}
+.gcard.done{border-color:color-mix(in srgb,var(--pri) 50%,var(--line))}.gcard.done small{color:var(--pri);font-weight:700}
+.gi{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--pri) 14%,var(--card));color:var(--pri);flex:none}
+.gdet{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.gh{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px}.gh>div{flex:1;min-width:200px}.gh h2{margin:0;font-size:24px}
+.gsteps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.gsteps li{display:flex;gap:14px;padding:14px;border-radius:14px;background:var(--panel)}.gsteps p{margin:4px 0 8px}
+.gwel{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--pri) 10%,var(--card));border:1px solid color-mix(in srgb,var(--pri) 35%,var(--line));margin-bottom:18px}
+.gwel>div{flex:1;min-width:200px}.gwel span{display:block;color:var(--mut)}
+#tour{position:fixed;inset:0;z-index:200;pointer-events:none}
+.thl{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px #0f172a99;outline:3px solid #3fd1b6;transition:all .2s}.thl.none{left:50%;top:50%;width:0;height:0}
+.tbub{position:fixed;pointer-events:auto;background:var(--card);color:var(--ink);border-radius:16px;padding:16px;box-shadow:0 20px 50px -10px #000a;display:grid;gap:6px}
+.tbub small{color:var(--mut);font-size:12.5px}.tbub b{font-size:17px}.tbub p{margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){.thl{transition:none}}
+</style>
 <style id="tema-verde">
 /* Tema ispirato ai colori Vaillant: verde, antracite, bianco */
 :root{--vg:#00917e;--vgd:#006b5d;--ant:#2b3238;--bg:light-dark(#f2f5f4,#0e1213);--card:light-dark(#ffffff,#161c1e);--ink:light-dark(#1c2327,#eef3f1);--mut:light-dark(#5d686f,#9fb0b3);--line:light-dark(#dde4e1,#2a3336);--panel:light-dark(#ebf1ef,#1c2427);--pri:light-dark(#007d6b,#2bc0a6);--vio:#4f5d66}
@@ -539,7 +588,7 @@ aside nav button[aria-current=true],aside nav button[aria-current=true]:hover{ba
 <script>
 {
 /* ===== icone ===== */
-const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',dash:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',user:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',clip:'<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>',img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',check:'<path d="M20 6L9 17l-5-5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 19h2M12 19h4"/>',euro:'<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',cli:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',chart:'<path d="M3 3v18h18"/><path d="M8 17V11M13 17V7M18 17v-4"/>',l:'<path d="M15 18l-6-6 6-6"/>',r:'<path d="M9 18l6-6-6-6"/>'};
+const IC={help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',dash:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',user:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',clip:'<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>',img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',check:'<path d="M20 6L9 17l-5-5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 19h2M12 19h4"/>',euro:'<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',cli:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',chart:'<path d="M3 3v18h18"/><path d="M8 17V11M13 17V7M18 17v-4"/>',l:'<path d="M15 18l-6-6 6-6"/>',r:'<path d="M9 18l6-6-6-6"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24">${IC[k]}</svg>`;
 
 /* ===== tipi caldaia → Di.Co ===== */
@@ -686,10 +735,10 @@ const STM=[['','Automatico (in base agli step)'],['attesa_materiale','In attesa 
 const mapsUrl=p=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([p.indirizzo,p.comune,p.prov].filter(Boolean).join(', '));
 const nI=n=>n+(n===1?' intervento':' interventi');
 const aperta=p=>!['completata','annullata'].includes(stato(p));
-const RUOLI={esterno:{n:'Azienda esterna',d:'Il responsabile dell\'azienda che vi subappalta il lavoro: crea l\'anagrafica dei propri clienti e il sopralluogo con importo, data e ora dell\'intervento. Vede solo i propri clienti e lo stato dei lavori.',v:['clienti']},admin:{n:'Amministratore',d:'Vede e modifica tutto, compresi Analytics, Impostazioni e Utenti.',v:['dash','messaggi','agenda','clienti','pratiche','commesse','tecnici','assenze','documenti','manutenzioni','magazzino','catalogo','preventivi','fatture','analytics','impostazioni','utenti','importa']},
-  ufficio:{n:'Amministrazione',d:'Gestisce clienti, sopralluoghi, pratiche, agenda, tecnici, documenti e compensi. Non vede Analytics, Impostazioni e Utenti.',v:['dash','messaggi','agenda','clienti','pratiche','commesse','tecnici','assenze','documenti','manutenzioni','magazzino','catalogo','preventivi','fatture','importa']},
-  supervisor:{n:'Supervisor',d:'Coordina le squadre: vede tutti gli interventi, l\'agenda di tutti e le chat. Non vede compensi né margini.',v:['dash','messaggi','agenda','clienti','pratiche','commesse','tecnici','assenze','documenti','manutenzioni','magazzino','catalogo']},
-  tecnico:{n:'Tecnico / installatore',d:'Ha la schermata Oggi con i propri interventi, le chat dei propri clienti, compila gli step e i sopralluoghi. Non vede compensi né margini.',v:['oggi','messaggi','agenda','pratiche','clienti']}};
+const RUOLI={esterno:{n:'Azienda esterna',d:'Il responsabile dell\'azienda che vi subappalta il lavoro: crea l\'anagrafica dei propri clienti e il sopralluogo con importo, data e ora dell\'intervento. Vede solo i propri clienti e lo stato dei lavori.',v:['clienti','guida']},admin:{n:'Amministratore',d:'Vede e modifica tutto, compresi Analytics, Impostazioni e Utenti.',v:['dash','messaggi','agenda','clienti','pratiche','commesse','tecnici','assenze','documenti','manutenzioni','magazzino','catalogo','preventivi','fatture','analytics','impostazioni','utenti','importa','mappa','guida']},
+  ufficio:{n:'Amministrazione',d:'Gestisce clienti, sopralluoghi, pratiche, agenda, tecnici, documenti e compensi. Non vede Analytics, Impostazioni e Utenti.',v:['dash','messaggi','agenda','clienti','pratiche','commesse','tecnici','assenze','documenti','manutenzioni','magazzino','catalogo','preventivi','fatture','importa','mappa','guida']},
+  supervisor:{n:'Supervisor',d:'Coordina le squadre: vede tutti gli interventi, l\'agenda di tutti e le chat. Non vede compensi né margini.',v:['dash','messaggi','agenda','clienti','pratiche','commesse','tecnici','assenze','documenti','manutenzioni','magazzino','catalogo','mappa','guida']},
+  tecnico:{n:'Tecnico / installatore',d:'Ha la schermata Oggi con i propri interventi, le chat dei propri clienti, compila gli step e i sopralluoghi. Non vede compensi né margini.',v:['oggi','messaggi','agenda','mappa','pratiche','clienti','guida']}};
 const meU=()=>S.me&&(S.utenti[S.me.id]||(S.me.email?Object.values(S.utenti).find(u=>u.email&&u.email.toLowerCase()===S.me.email.toLowerCase()):null));
 const ruolo=()=>{if(!S.me)return 'admin';if(S.me.owner)return 'admin';const u=meU();return u&&u.attivo!==false&&RUOLI[u.ruolo]?u.ruolo:null};
 const isTec=()=>ruolo()==='tecnico';
@@ -703,7 +752,7 @@ const cliVis=()=>{const a=Object.values(S.clienti);return isEst()?a.filter(c=>c.
 const plist=()=>{const a=Object.values(S.pratiche);if(isEst()){const m=new Set(cliVis().map(c=>c.id));return a.filter(p=>m.has(p.clienteId))}return isTec()?a.filter(p=>p.tecnico===myTec()):a};
 
 /* ===== navigazione ===== */
-const NAV=[['oggi','Oggi','sun'],['dash','Dashboard','dash'],['messaggi','Messaggi','chat'],['agenda','Agenda','cal'],['clienti','Clienti','cli'],['pratiche','Pratiche','list'],['commesse','Commesse','brief'],['tecnici','Tecnici','user'],['assenze','Assenze','cal'],['importa','Importa incarichi','dl'],['documenti','Documenti','doc'],['manutenzioni','Manutenzioni','wrench'],['magazzino','Magazzino RAEE','box'],['catalogo','Catalogo e scorte','tag'],['preventivi','Preventivi','calc'],['fatture','Fatture','euro'],['analytics','Analytics','chart'],['utenti','Utenti','key'],['impostazioni','Impostazioni','set'],['esci','Esci','l']];
+const NAV=[['oggi','Oggi','sun'],['dash','Dashboard','dash'],['messaggi','Messaggi','chat'],['agenda','Agenda','cal'],['mappa','Giro del giorno','pin'],['clienti','Clienti','cli'],['pratiche','Pratiche','list'],['commesse','Commesse','brief'],['tecnici','Tecnici','user'],['assenze','Assenze','cal'],['importa','Importa incarichi','dl'],['documenti','Documenti','doc'],['manutenzioni','Manutenzioni','wrench'],['magazzino','Magazzino RAEE','box'],['catalogo','Catalogo e scorte','tag'],['preventivi','Preventivi','calc'],['fatture','Fatture','euro'],['analytics','Analytics','chart'],['utenti','Utenti','key'],['impostazioni','Impostazioni','set'],['guida','Guida','help'],['esci','Esci','l']];
 function render(){
   if(S.me===undefined||(S.me&&!S.me.owner&&!S.uReady)){$('#nav').innerHTML='';$('#ttl').textContent='Accesso';$('#sub').textContent='';$('#topact').innerHTML='';$('#app').innerHTML='<div class="empty">Verifica dell\'utente in corso…</div>';return}
   if(!ruolo()){$('#nav').innerHTML='';$('#ttl').textContent='Accesso non abilitato';$('#sub').textContent='';$('#topact').innerHTML='';$('#app').innerHTML='<div class="empty">Il tuo account non è ancora tra gli utenti del gestionale.<br>Chiedi a un amministratore di aggiungerti dalla sezione Utenti.</div>';return}
@@ -717,6 +766,8 @@ function render(){
   if(S.view==='catalogo'){navR(v);return vCatalogo()}
   if(S.view==='manutenzioni'){navR(v);return vManut()}
   if(S.view==='assenze'){navR(v);return vAssenze()}
+  if(S.view==='mappa'){navR(v);return vMappa()}
+  if(S.view==='guida'){navR(v);return vGuida()}
   if(S.view==='importa'){navR(v);return vImporta()}
   if(S.view==='preventivi'){navR(v);return vPreventivi()}
   if(S.view==='prev'){navR('preventivi');return vPrev()}
@@ -732,11 +783,11 @@ function render(){
   $('#ttl').textContent=T[0];$('#sub').textContent=T[1];$('#topact').innerHTML=T[2];
   ({dash:vDash,agenda:vAgenda,pratiche:vPratiche,tecnici:vTecnici,documenti:vDocumenti,impostazioni:vImp,nuova:()=>vNuova(S.draft),pratica:vPratica}[S.view]||vDash)();
 }
-const GROUPS=[['home','Home','dash',['oggi','dash']],['chat','Chat','chat',['messaggi']],['agenda','Agenda','cal',['agenda']],['clienti','Clienti','cli',['clienti']],['lavori','Lavori','list',['pratiche','commesse','manutenzioni']],['amm','Amministrazione','euro',['preventivi','fatture','documenti','magazzino','catalogo']],['squadre','Squadre','user',['tecnici','assenze']],['analisi','Analisi','chart',['analytics']],['config','Impostazioni','set',['impostazioni','utenti','importa']],['esci','Esci','l',['esci']]];
+const GROUPS=[['home','Home','dash',['oggi','dash']],['chat','Chat','chat',['messaggi']],['agenda','Agenda','cal',['agenda','mappa']],['clienti','Clienti','cli',['clienti']],['lavori','Lavori','list',['pratiche','commesse','manutenzioni']],['amm','Amministrazione','euro',['preventivi','fatture','documenti','magazzino','catalogo']],['squadre','Squadre','user',['tecnici','assenze']],['analisi','Analisi','chart',['analytics']],['config','Impostazioni','set',['impostazioni','utenti','importa']],['guida','Guida','help',['guida']],['esci','Esci','l',['esci']]];
 const NAVN=Object.fromEntries(NAV.map(([k,t])=>[k,t]));
 const grpOf=v=>GROUPS.find(g=>g[3].includes(v));
 const grpItems=()=>GROUPS.map(g=>{const ch=g[3].filter(can);return ch.length?[g,ch]:null}).filter(Boolean);
-const SHORT={home:'Home',chat:'Chat',agenda:'Agenda',clienti:'Clienti',lavori:'Lavori',amm:'Ammin.',squadre:'Squadre'};
+const SHORT={guida:'Guida',home:'Home',chat:'Chat',agenda:'Agenda',clienti:'Clienti',lavori:'Lavori',amm:'Ammin.',squadre:'Squadre'};
 function subR(v){const s=$('#subnav');if(!s)return;if(S.view==='nuova'){s.hidden=true;s.innerHTML='';return}const g=grpOf(v),ch=g?g[3].filter(can):[];if(ch.length<2||g[0]==='home'){s.hidden=true;s.innerHTML='';return}
   s.hidden=false;s.innerHTML=ch.map(k=>`<button data-v="${k}" aria-current="${k===v}">${esc(NAVN[k]||k)}</button>`).join('')}
 function bnavR(v){const b=$('#bnav');if(!b)return;const it=grpItems(),mn=it.slice(0,4),rs=it.slice(4);const cur=g=>g[3].includes(v);
@@ -778,7 +829,9 @@ function vDash(){
   const w0=td,w1=ymd(addD(new Date(),6)),sett=all.filter(p=>p.data>=w0&&p.data<=w1&&p.statoM!=='annullata');
   const mx=Math.max(1,...S.tecnici.map(t=>sett.filter(p=>p.tecnico===t.id).length));
   const mm=td.slice(0,7),mese=all.filter(p=>stato(p)==='completata'&&(p.chiusa||p.data||'').startsWith(mm));
-  $('#app').innerHTML=`<div class="kpi"><div><b>${og.length}</b><span>Interventi oggi</span></div><div><b>${all.filter(p=>stato(p)==='in_corso').length}</b><span>In corso</span></div><div><b>${sc.length}</b><span>Cose da fare</span></div><div><b>${un.length}</b><span>Chat da leggere</span></div>${money()?`<div><b>${eur(mese.reduce((a,p)=>a+eco(p).m,0))}</b><span>Margine del mese</span></div>`:`<div><b>${mese.length}</b><span>Chiuse questo mese</span></div>`}</div>
+  const aw=Object.values(S.pratiche).filter(p=>tOpen(p));
+  const welcome=welcomeHtml();
+  $('#app').innerHTML=welcome+`${aw.length?`<div class="card awcard"><h3>Al lavoro adesso <small>${aw.length}</small></h3><div class="aw">${aw.map(p=>{const z=tOpen(p),t=S.tecnici.find(x=>x.id===z.tec)||tecOf(p);return `<button class="awi" data-open="${esc(p.id)}" style="--c:${col(t.colore)}"><span class="dot"></span><span><b>${esc(t.nome)}</b><small>${esc(p.cliente)} · ${esc(p.comune||'')} · dalle ${hm(z.in)}</small></span></button>`}).join('')}</div></div>`:''}<div class="kpi"><div><b>${og.length}</b><span>Interventi oggi</span></div><div><b>${all.filter(p=>stato(p)==='in_corso').length}</b><span>In corso</span></div><div><b>${sc.length}</b><span>Cose da fare</span></div><div><b>${un.length}</b><span>Chat da leggere</span></div>${money()?`<div><b>${eur(mese.reduce((a,p)=>a+eco(p).m,0))}</b><span>Margine del mese</span></div>`:`<div><b>${mese.length}</b><span>Chiuse questo mese</span></div>`}</div>
   <div class="dash"><div style="display:grid;gap:20px;align-content:start">
    <div class="card"><h3>Oggi <small>${nI(og.length)}</small></h3><div class="tl">${og.length?og.map(itHtml).join(''):'<div class="empty">Nessun intervento oggi.</div>'}</div></div>
    <div class="card"><h3>Domani <small>${nI(dom.length)}</small></h3><div class="tl">${dom.length?dom.map(itHtml).join(''):'<p class="hint" style="margin:0">Niente in programma.</p>'}</div></div>
@@ -790,15 +843,15 @@ function vDash(){
   const sa=$('#scAll');if(sa)sa.onclick=()=>{S.scAll=1;vDash()};
 }
 function vOggi(){
-  $('#ttl').textContent='Oggi';$('#sub').textContent=dataLunga(new Date());$('#topact').innerHTML='';
+  $('#ttl').textContent='Oggi';$('#sub').textContent=dataLunga(new Date());$('#topact').innerHTML=can('mappa')?`<button data-v="mappa">${ic('pin')}Giro di oggi</button>`:'';
   const td=oggi(),mine=plist().filter(aperta).sort((a,b)=>(a.data||'').localeCompare(b.data||'')||hNum(a.ora)-hNum(b.ora));
   const late=mine.filter(p=>p.data<td),now=mine.filter(p=>p.data===td),next=mine.filter(p=>p.data>td).slice(0,6);
   const maps=mapsUrl;
   const job=p=>{const t=tecOf(p),n=(p.done||[]).length;return `<div class="job" style="--c:${col(t.colore)}"><div class="h"><b>${esc(p.ora||'')}</b><span class="st ${stato(p)}">${STL[stato(p)]}</span></div>
     <div><h3 style="font-size:20px">${esc(p.cliente)}</h3><p class="hint" style="margin:4px 0 0">${esc([p.indirizzo,p.comune].filter(Boolean).join(', '))}</p><p style="margin:6px 0 0;font-size:15px">${p.priorita==='urgente'?'<span class="urg">URGENTE</span> ':''}${esc([p.categoria&&p.categoria!=='installazione'?CATEG[p.categoria]:'',tipoOf(p).nome,p.categoria&&p.categoria!=='installazione'?'':p.intervento,p.data!==td?fmtD(p.data):''].filter(Boolean).join(' · '))}${p.segnalazione?'<br><span class="hint">'+esc(p.segnalazione)+'</span>':''}</p></div>
     <div class="prog" style="max-width:none;height:8px"><i style="width:${n/SP(p).length*100}%"></i></div><span class="hint" style="margin:-4px 0 0">${n} di ${SP(p).length} step fatti</span>
-    <div class="acts"><button class="go" data-open="${esc(p.id)}">${ic('check')}${n?'Continua':'Inizia'} ${p.categoria==='sopralluogo'?'sopralluogo':'intervento'}</button><a href="${esc(maps(p))}" target="_blank" rel="noopener">${ic('pin')}Naviga</a>${p.tel?`<a href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}Chiama</a>`:''}${p.clienteId&&S.clienti[p.clienteId]?`<button data-chat="${esc(p.clienteId)}">${ic('chat')}Chat</button>`:''}</div></div>`};
-  $('#app').innerHTML=`${late.length?`<h2 class="sec">Da chiudere dai giorni scorsi</h2><div class="jobs">${late.map(job).join('')}</div>`:''}
+    ${timbBtn(p,true)}<div class="acts"><button class="go" data-open="${esc(p.id)}">${ic('check')}${n?'Continua':'Inizia'} ${p.categoria==='sopralluogo'?'sopralluogo':'intervento'}</button><a href="${esc(maps(p))}" target="_blank" rel="noopener">${ic('pin')}Naviga</a>${p.tel?`<a href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}Chiama</a>`:''}${p.clienteId&&S.clienti[p.clienteId]?`<button data-chat="${esc(p.clienteId)}">${ic('chat')}Chat</button>`:''}</div></div>`};
+  $('#app').innerHTML=welcomeHtml()+`${late.length?`<h2 class="sec">Da chiudere dai giorni scorsi</h2><div class="jobs">${late.map(job).join('')}</div>`:''}
    <h2 class="sec">Oggi · ${nI(now.length)}</h2><div class="jobs">${now.length?now.map(job).join(''):'<div class="empty">Nessun intervento oggi.</div>'}</div>
    ${next.length?`<h2 class="sec">Prossimi</h2><div class="jobs">${next.map(job).join('')}</div>`:''}`;
 }
@@ -1000,6 +1053,7 @@ async function vPratica(){
    <div class="actions" style="margin:0;align-items:center">${daAss(p)&&!isTec()?`<select id="asgSel" aria-label="Assegna a un installatore" style="width:auto;min-height:40px;padding:6px 10px;border:2px dashed var(--bad)"><option value="">Da assegnare — scegli installatore</option>${S.tecnici.map(x=>`<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('')}</select>`:`<span class="chip" style="--c:${col(t.colore)};min-height:36px"><span class="dot"></span>${esc(t.nome)}</span>`}<span class="st ${st}">${STL[st]} · ${(p.done||[]).length}/${SP(p).length} step</span>
     <select id="statoM" aria-label="Cambia stato" style="width:auto;min-height:40px;padding:6px 10px">${STM.filter(([k])=>k!=='annullata'||!isTec()).map(([k,l])=>`<option value="${k}" ${(p.statoM||'')===k?'selected':''}>${k?'Stato: '+l:l}</option>`).join('')}</select></div></div>
   ${p.statoM&&p.statoM!=='annullata'&&st!=='completata'||p.statoM==='annullata'?`<div class="note st-${esc(p.statoM)}">${ic('alert')}<span><b>${esc(STL[p.statoM])}</b>${p.statoNota?' — '+esc(p.statoNota):''}</span><button class="sm" id="snEdit">${p.statoNota?'Modifica nota':'Aggiungi nota'}</button></div>`:''}
+  ${timbBtn(p)?`<div class="tbbar">${timbBtn(p)}</div>`:''}
   <div class="tabs" role="tablist">${[['riepilogo','Riepilogo'],['intervento','Intervento tecnico'],['documenti','Documenti'],['foto','Foto ('+(S.foto[p.id]||[]).length+')'],...(money()?[['economia','Economia']]:[])].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}</div>
   <div id="tabc"></div>`;
   if($('#edit'))$('#edit').onclick=()=>go('nuova',{draft:p});
@@ -1012,21 +1066,22 @@ async function vPratica(){
 }
 /* ===== Economia ===== */
 const listino=p=>cfg().listino?.[p.committente]?.[p.tipo]||'';
-function ecoDef(p){const e=p.eco||{},t=tecOf(p),c=cfg();return{ricavo:e.ricavo??(p.categoria==='sopralluogo'?0:S.sopr[p.sopralluogoId]?.esecutore==='esterno'&&S.sopr[p.sopralluogoId]?.compenso?+S.sopr[p.sopralluogoId].compenso:listino(p)),materiali:e.materiali??(matCost(p)||''),ore:e.ore??(p.durata||''),costoOra:e.costoOra??(t.costoOra||c.costoOra),km:e.km??'',smalt:e.smalt??'',esterno:e.esterno??'',altri:e.altri??''}}
+function ecoDef(p){const e=p.eco||{},t=tecOf(p),c=cfg();return{ricavo:e.ricavo??(p.categoria==='sopralluogo'?0:S.sopr[p.sopralluogoId]?.esecutore==='esterno'&&S.sopr[p.sopralluogoId]?.compenso?+S.sopr[p.sopralluogoId].compenso:listino(p)),materiali:e.materiali??(matCost(p)||''),ore:e.ore??(oreReali(p)?Math.round(oreReali(p)*4)/4:(p.durata||'')),costoOra:e.costoOra??(t.costoOra||c.costoOra),km:e.km??'',smalt:e.smalt??'',esterno:e.esterno??'',altri:e.altri??''}}
 function eco(p){const e=ecoDef(p),n=v=>+v||0,c=cfg();const man=n(e.ore)*n(e.costoOra),tr=n(e.km)*n(c.kmCosto);const v={mat:n(e.materiali),man,tr,smalt:n(e.smalt),est:n(e.esterno),altri:n(e.altri)};const costi=Object.values(v).reduce((a,b)=>a+b,0),r=n(e.ricavo);return Object.assign(v,{r,costi,m:r-costi,mp:r?(r-costi)/r*100:0})}
 const VOCI=[['mat','Materiali'],['man','Manodopera'],['tr','Trasferta'],['smalt','Smaltimento RAEE'],['est','Costi esterni'],['altri','Altri costi']];
 function tEco(p){
   const e=ecoDef(p),x=eco(p),c=cfg();
   $('#tabc').innerHTML=`<div class="cols"><div class="card"><h3>Ricavi e costi <small>si salva da solo</small></h3><div class="grid">
    ${F('e_ricavo','Compenso dal committente €',e.ricavo,'number','step="0.01"')}${F('e_materiali','Materiali €',e.materiali,'number','step="0.01"')}
-   ${F('e_ore','Ore lavorate (totale squadra)',e.ore,'number','step="0.5"')}${F('e_costoOra','Costo orario €',e.costoOra,'number','step="0.5"')}
+   ${F('e_ore',(p.eco?.ore==null&&oreReali(p)?'Ore lavorate (dalle timbrature)':'Ore lavorate (totale squadra)'),e.ore,'number','step="0.25"')}${F('e_costoOra','Costo orario €',e.costoOra,'number','step="0.5"')}
    ${F('e_km','Km percorsi (a/r)',e.km,'number')}${F('e_smalt','Smaltimento RAEE €',e.smalt,'number','step="0.01"')}
    ${F('e_esterno','Costi esterni (es. quote a terzi) €',e.esterno,'number','step="0.01"')}${F('e_altri','Altri costi €',e.altri,'number','step="0.01"')}
   </div><p class="hint">Compenso proposto dal listino del committente (Impostazioni) o dall'importo concordato con l'azienda esterna nel sopralluogo. Trasferta calcolata a ${String(c.kmCosto).replace('.',',')} €/km.</p></div>
   <div class="card"><h3>Margine dell'intervento</h3><div class="kpi" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:16px"><div class="hl"><b style="font-size:34px">${eur(x.m)}</b><span>Margine${x.r?' · '+x.mp.toFixed(0)+'%':''}</span></div><div><b style="font-size:34px">${eur(x.r)}</b><span>Ricavo</span></div><div><b style="font-size:34px">${eur(x.costi)}</b><span>Costi</span></div></div>
    ${x.m<0?`<p style="color:var(--bad);font-weight:700;margin:0 0 10px;display:flex;gap:6px;align-items:center">${ic('alert')} Intervento in perdita</p>`:''}
-   ${VOCI.map(([k,l])=>`<div class="brow w" style="--c:var(--pri)"><span>${l}</span><i style="width:${x.costi?Math.max(1,x[k]/x.costi*100):1}%" title="${l}: ${eur(x[k])}"></i><span>${eur(x[k])}</span></div>`).join('')}</div></div>`;
-  let tm;$('#tabc').querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{p.eco=Object.assign({},p.eco);const k=el.id.slice(2);p.eco[k]=el.value===''?'':+el.value;clearTimeout(tm);tm=setTimeout(()=>savePratica(p).then(()=>tEco(p)),120)}));
+   ${VOCI.map(([k,l])=>`<div class="brow w" style="--c:var(--pri)"><span>${l}</span><i style="width:${x.costi?Math.max(1,x[k]/x.costi*100):1}%" title="${l}: ${eur(x[k])}"></i><span>${eur(x[k])}</span></div>`).join('')}</div></div>${tempiHtml(p)}`;
+  bindTempi(p,()=>tEco(p));
+  let tm;$('#tabc').querySelectorAll('.cols input').forEach(el=>el.addEventListener('change',()=>{p.eco=Object.assign({},p.eco);const k=el.id.slice(2);p.eco[k]=el.value===''?'':+el.value;clearTimeout(tm);tm=setTimeout(()=>savePratica(p).then(()=>tEco(p)),120)}));
 }
 function tRiep(p){const d=p.dati||{},t=tecOf(p);
   const kv=a=>`<div class="dl">${a.map(([k,v])=>`<div><span>${k}</span><b>${v&&v.h?v.h:esc(v||'—')}</b></div>`).join('')}</div>`;
@@ -1155,7 +1210,7 @@ function vCliente(){
   const isNew=S.curC==='new',cc=c||{};
   $('#ttl').textContent=isNew?'Nuovo cliente':cc.nome;$('#sub').textContent=isNew?'':(cc.codice?cc.codice+' · ':'')+[cc.indirizzo,cc.comune].filter(Boolean).join(', ');
   $('#topact').innerHTML=`<button data-v="clienti">${ic('l')}Clienti</button>${isNew||isEst()?'':`<button data-chat="${esc(cc.id)}">${ic('chat')}Chat</button>`}${isNew?'':`<button data-newsop="1">${ic('plus')}Sopralluogo</button>${isTec()||isEst()?'':`<button class="pri" data-newpcli="1">${ic('plus')}Pratica</button>`}`}`;
-  const form=`<form id="fc"><div class="grid">${CF.map(([k,l])=>F('c_'+k,l,cc[k]||(k==='uso'&&isNew?'Civile abitazione':''),k==='email'?'email':k==='tel'?'tel':'text',k==='nome'?'required':'')).join('')}</div><div style="margin-top:14px"><label for="c_note">Note interne</label><textarea id="c_note" rows="3">${esc(cc.note)}</textarea></div><div class="actions"><button class="pri" type="submit">${isNew?'Crea cliente':'Salva anagrafica'}</button></div></form>`;
+  const form=`<form id="fc"><div class="grid">${CF.map(([k,l])=>F('c_'+k,l,cc[k]||(k==='uso'&&isNew?'Civile abitazione':''),k==='email'?'email':k==='tel'?'tel':'text',k==='nome'?'required':'')).join('')}${F('c_pos','Posizione per la mappa (coordinate o link Google Maps)',posTxt(cc.pos),'text','placeholder="41.4675, 12.9036"')}</div><div style="margin-top:14px"><label for="c_note">Note interne</label><textarea id="c_note" rows="3">${esc(cc.note)}</textarea></div><div class="actions"><button class="pri" type="submit">${isNew?'Crea cliente':'Salva anagrafica'}</button></div></form>`;
   if(isNew){$('#app').innerHTML=`<fieldset><legend>Anagrafica</legend>${form}</fieldset>`}
   else{
     const ss=Object.values(S.sopr).filter(s=>s.clienteId===c.id&&(!isEst()||s.azienda===myAz())).sort((a,b)=>(b.data||'').localeCompare(a.data||'')),ps=plist().filter(p=>p.clienteId===c.id).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
@@ -1167,10 +1222,10 @@ function vCliente(){
     else if(S.ctab==='sopralluoghi')t.innerHTML=ss.length?`<div class="tec">${ss.map(s=>`<div class="card" style="--c:${s.esecutore==='esterno'?'#64748b':col(S.tecnici.find(x=>x.id===s.tecnico)?.colore)};cursor:pointer" data-sop="${esc(s.id)}"><h3>${esc(fmtD(s.data))}</h3><div class="actions" style="margin:6px 0 10px">${soprChip(s)}${esitoB(s)}</div><p class="hint" style="margin:0">${esc(TIPI[s.tipo]?.nome||'')}${s.kw?' · '+esc(s.kw)+' kW':''}${s.extra?'<br>Extra: '+esc(s.extra):''}</p>${s.esecutore==='esterno'&&s.compenso&&money()?`<p class="hint" style="color:var(--ink)">Ci paga <b>${eur(s.compenso)}</b> + IVA · ${s.stato_inc==='incassato'?'incassato':'<b>da incassare</b>'}</p>`:''}${s.praticaId&&S.pratiche[s.praticaId]?'<p class="hint">→ Pratica creata</p>':''}</div>`).join('')}</div>`:`<div class="empty">Nessun sopralluogo. Aggiungilo con “+ Sopralluogo”: può farlo un vostro tecnico o un'azienda esterna.</div>`;
     else if(S.ctab==='pratiche')t.innerHTML=isEst()?(ps.length?`<div class="tec">${ps.map(p=>`<div class="card" style="--c:${col(tecOf(p).colore)}"><h3>${esc(fmtD(p.data))} · ore ${esc(p.ora||'')}</h3><p class="hint" style="margin:6px 0">${esc(tipoOf(p).nome)}</p><div class="actions" style="margin:0"><span class="st ${stato(p)}">${STL[stato(p)]}</span>${daAss(p)?'<span class="chip" style="--c:#94a3b8">In attesa di installatore</span>':`<span class="chip" style="--c:${col(tecOf(p).colore)}"><span class="dot"></span>${esc(tecOf(p).nome)}</span>`}</div><p class="hint">${(p.done||[]).length} di ${SP(p).length} step completati</p></div>`).join('')}</div>`:'<div class="empty">Nessun intervento ancora.</div>'):tabHtml(ps);
     else if(S.editC){t.innerHTML=form+'<p style="margin-top:8px"><button class="sm" id="cAnn">Annulla</button></p>';$('#cAnn').onclick=()=>{S.editC=false;vCliente()}}
-    else{t.innerHTML=`<div class="card"><div class="dl"><div><span>Codice cliente</span><b>${esc(c.codice||'In assegnazione…')}</b></div><div><span>Nome / ragione sociale</span><b>${esc(c.nome)}</b></div><div><span>Codice fiscale / P.IVA</span><b>${msk(c.cf,'cf')}</b></div><div><span>Telefono</span><b>${msk(c.tel,'tel')}</b></div><div><span>Email</span><b>${msk(c.email,'email')}</b></div><div><span>Indirizzo</span><b>${esc([c.indirizzo,c.comune,c.prov].filter(Boolean).join(', ')||'—')}</b></div><div><span>Destinazione d'uso</span><b>${esc(c.uso||'—')}</b></div>${c.note?`<div><span>Note interne</span><b>${esc(c.note)}</b></div>`:''}</div>
+    else{t.innerHTML=`<div class="card"><div class="dl"><div><span>Codice cliente</span><b>${esc(c.codice||'In assegnazione…')}</b></div><div><span>Nome / ragione sociale</span><b>${esc(c.nome)}</b></div><div><span>Codice fiscale / P.IVA</span><b>${msk(c.cf,'cf')}</b></div><div><span>Telefono</span><b>${msk(c.tel,'tel')}</b></div><div><span>Email</span><b>${msk(c.email,'email')}</b></div><div><span>Indirizzo</span><b>${esc([c.indirizzo,c.comune,c.prov].filter(Boolean).join(', ')||'—')}</b></div><div><span>Destinazione d'uso</span><b>${esc(c.uso||'—')}</b></div><div><span>Posizione per la mappa</span><b>${c.pos?`<a href="https://www.google.com/maps?q=${c.pos.lat},${c.pos.lon}" target="_blank" rel="noopener">${esc(posTxt(c.pos))}</a>`:'<span class="hint">non impostata</span>'}</b></div>${c.note?`<div><span>Note interne</span><b>${esc(c.note)}</b></div>`:''}</div>
       <p class="hint">I dati personali sono oscurati: tocca un valore per vederlo per 20 secondi.</p>${isTec()?'':'<div class="actions" style="margin:0"><button class="pri" id="cEd">Modifica anagrafica</button></div>'}</div>`;const ce=$('#cEd');if(ce)ce.onclick=()=>{S.editC=true;vCliente()}}
   }
-  const f=$('#fc');if(f)f.onsubmit=async e=>{e.preventDefault();const o=Object.assign({},cc,{id:cc.id||uid(),created:cc.created||Date.now()});if(isEst()&&!o.azienda){o.azienda=myAz();o.daEsterno=true}CF.forEach(([k])=>o[k]=$('#c_'+k).value.trim());o.prov=o.prov.toUpperCase();o.note=$('#c_note').value.trim();S.editC=false;await saveCliente(o);toast('Cliente salvato');go('cliente',{curC:o.id,ctab:isNew?'sopralluoghi':'anagrafica'})};
+  const f=$('#fc');if(f)f.onsubmit=async e=>{e.preventDefault();const o=Object.assign({},cc,{id:cc.id||uid(),created:cc.created||Date.now()});if(isEst()&&!o.azienda){o.azienda=myAz();o.daEsterno=true}CF.forEach(([k])=>o[k]=$('#c_'+k).value.trim());o.prov=o.prov.toUpperCase();o.note=$('#c_note').value.trim();{const pv=$('#c_pos').value.trim(),q=parsePos(pv);if(pv&&!q)return toast('Posizione non riconosciuta: incolla "lat, lon" o un link di Google Maps');o.pos=q||null}S.editC=false;await saveCliente(o);toast('Cliente salvato');go('cliente',{curC:o.id,ctab:isNew?'sopralluoghi':'anagrafica'})};
 }
 function vSopr(){
   const s=S.curS,c=S.clienti[s?.clienteId];if(!s||!c)return go('clienti');
@@ -1220,6 +1275,224 @@ function vSopr(){
   const pr=$('#s_pr');if(pr)pr.onclick=()=>{if(s.praticaId&&S.pratiche[s.praticaId])return go('pratica',{cur:s.praticaId,tab:'riepilogo'});
     go('nuova',{draft:{clienteId:c.id,cliente:c.nome,cf:c.cf,tel:c.tel,indirizzo:c.indirizzo,comune:c.comune,prov:c.prov,uso:c.uso,tipo:s.tipo,sopralluogoId:s.id,durata:s.ore?Math.min(8,Math.ceil(+s.ore)):undefined,eco:s.compenso?{ricavo:+s.compenso}:undefined,committente:s.esecutore==='esterno'&&s.azienda?s.azienda:undefined,dati:{v_marca:s.v_marca,v_modello:s.v_modello,v_anno:s.v_anno,v_alim:s.v_alim}}})};
 }
+
+/* ===== Posizioni, giro del giorno ===== */
+function parsePos(s){s=String(s||'').trim();if(!s)return null;let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/^\s*(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)\s*$/);
+  if(!m)return null;const lat=+m[1],lon=+m[2];return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat:+lat.toFixed(6),lon:+lon.toFixed(6)}:null}
+const posTxt=q=>q?q.lat+', '+q.lon:'';
+const posOf=p=>S.clienti[p.clienteId]?.pos||p.pos||null;
+const sedePos=()=>parsePos(cfg().sedePos);
+const tecPart=t=>parsePos(t?.partenza)||sedePos();
+function km(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const x=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))*1.3}
+function pathKm(o,a){let s=0,c=o;a.forEach(p=>{if(c)s+=km(c,p);c=p});return s}
+function bestOrder(o,pts){const n=pts.length;if(n<2)return pts.map((_,i)=>i);const idx=[...Array(n).keys()];
+  if(n<=8){let best=null,bk=1e9;const perm=(a,l)=>{if(l===a.length){const k=pathKm(o,a.map(i=>pts[i]));if(k<bk){bk=k;best=a.slice()}return}for(let i=l;i<a.length;i++){[a[l],a[i]]=[a[i],a[l]];perm(a,l+1);[a[l],a[i]]=[a[i],a[l]]}};perm(idx,0);return best}
+  const left=new Set(idx),out=[];let c=o||pts[0];while(left.size){let bi=-1,bd=1e9;left.forEach(i=>{const d=km(c,pts[i]);if(d<bd){bd=d;bi=i}});out.push(bi);left.delete(bi);c=pts[bi]}
+  let imp=true;while(imp){imp=false;for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const a=out.slice();a.splice(i,j-i+1,...out.slice(i,j+1).reverse());if(pathKm(o,a.map(k=>pts[k]))+1e-9<pathKm(o,out.map(k=>pts[k]))){out.splice(0,n,...a);imp=true}}}return out}
+const gmDir=(o,stops)=>{const L=x=>x.pos?x.pos.lat+','+x.pos.lon:[x.p.indirizzo,x.p.comune,x.p.prov].filter(Boolean).join(', ');if(!stops.length)return '';const dst=stops[stops.length-1],w=stops.slice(0,-1);
+  return 'https://www.google.com/maps/dir/?api=1'+(o?'&origin='+encodeURIComponent(o.lat+','+o.lon):'')+'&destination='+encodeURIComponent(L(dst))+(w.length?'&waypoints='+encodeURIComponent(w.map(L).join('|')):'')+'&travelmode=driving'};
+const fmtH=h=>{const m=Math.round(h*60);return (m>=60?Math.floor(m/60)+' h ':'')+(m%60||m<60?m%60+' min':'')};
+function vMappa(){
+  const tecs=isTec()?S.tecnici.filter(t=>t.id===myTec()):S.tecnici;
+  if(!S.mpT||!tecs.some(t=>t.id===S.mpT))S.mpT=tecs[0]?.id||'';S.mpD=S.mpD||oggi();
+  const t=S.tecnici.find(x=>x.id===S.mpT),o=tecPart(t);
+  $('#ttl').textContent='Giro del giorno';$('#sub').textContent='Interventi di un tecnico in ordine, con il percorso più corto';$('#topact').innerHTML='';
+  const day=plist().filter(p=>p.tecnico===S.mpT&&p.data===S.mpD&&p.statoM!=='annullata').sort((a,b)=>hNum(a.ora)-hNum(b.ora));
+  const st=day.map(p=>({p,pos:posOf(p)})),wp=st.filter(x=>x.pos),np=st.filter(x=>!x.pos);
+  const ord=bestOrder(o,wp.map(x=>x.pos)),opt=ord.map(i=>wp[i]);
+  const kC=pathKm(o,wp.map(x=>x.pos)),kO=pathKm(o,opt.map(x=>x.pos)),same=opt.every((x,i)=>x===wp[i]);
+  const base=GGL;const dd=[];for(let i=-1;i<6;i++){const x=addD(new Date(),i);dd.push(x)}
+  // orari proposti
+  let tt=Math.min(...(day.length?day.map(p=>hNum(p.ora)):[8])),prev=o;const prop=opt.map(x=>{if(prev)tt+=km(prev,x.pos)/45;const q=Math.ceil(tt*4)/4;const r={x,ora:String(Math.floor(q)).padStart(2,'0')+':'+String(Math.round(q%1*60)).padStart(2,'0')};tt=q+(+x.p.durata||2);prev=x.pos;return r});
+  $('#app').innerHTML=`<div class="mpbar">${isTec()?'':`<div class="qchips sm">${tecs.map(x=>`<button type="button" data-mpt="${esc(x.id)}" aria-pressed="${x.id===S.mpT}" style="--c:${col(x.colore)}"><span class="dot"></span>${esc(x.nome)}</button>`).join('')}</div>`}
+    <div class="qchips sm">${dd.map(x=>`<button type="button" data-mpd="${ymd(x)}" aria-pressed="${ymd(x)===S.mpD}">${ymd(x)===oggi()?'Oggi':ymd(x)===ymd(addD(new Date(),1))?'Domani':ymd(x)===ymd(addD(new Date(),-1))?'Ieri':base[x.getDay()]+' '+x.getDate()}</button>`).join('')}<label class="qother ${dd.some(x=>ymd(x)===S.mpD)?'':'on'}">Altro giorno<input type="date" id="mpDi" value="${esc(S.mpD)}"></label></div></div>
+   ${!t?'<div class="empty">Nessun tecnico.</div>':!day.length?`<div class="empty">${esc(t.nome)} non ha interventi ${S.mpD===oggi()?'oggi':'il '+esc(fmtD(S.mpD))}.</div>`:`
+   <div class="kpi"><div><b>${day.length}</b><span>Interventi</span></div><div><b>${wp.length?Math.round(kO)+' km':'—'}</b><span>Giro più corto${o?' dalla partenza':''}</span></div><div><b>${wp.length?fmtH(kO/45):'—'}</b><span>Tempo di guida stimato</span></div>${wp.length>1&&!same?`<div class="hl"><b>−${Math.round(kC-kO)} km</b><span>Risparmio rispetto all'ordine attuale (${Math.round(kC)} km)</span></div>`:`<div><b>${wp.length>1?'Ottimo':'—'}</b><span>${wp.length>1?'L\'ordine attuale è già il più corto':'Servono almeno 2 posizioni'}</span></div>`}</div>
+   <div class="mpgrid"><div class="card mpcard"><div id="mpMap" class="mpmap" role="img" aria-label="Mappa del giro"></div>
+     <div class="actions" style="margin:12px 0 0"><a class="btn pri" id="mpGo" href="${esc(gmDir(o,opt.length?[...opt,...np]:st))}" target="_blank" rel="noopener">${ic('pin')}Apri il giro in Google Maps</a>${!isTec()&&wp.length>1&&!same?`<button id="mpApply">${ic('cal')}Usa questo ordine in agenda</button>`:''}</div>
+     <p class="hint">Distanze stimate in linea d'aria più il 30%, velocità media 45 km/h. ${o?'Partenza: '+(parsePos(t?.partenza)?'casa del tecnico':'sede')+'.':'Imposta la sede in Impostazioni per partire da lì.'}</p></div>
+    <div class="card"><h3>Ordine consigliato</h3><ol class="mpl">${o?`<li class="o"><span class="mn">P</span><span><b>Partenza</b><small>${parsePos(t?.partenza)?'Casa del tecnico':'Sede'}</small></span></li>`:''}${opt.map((x,i)=>{const pr=prop[i],cur=x.p.ora;return `<li><span class="mn" style="--c:${col(t.colore)}">${i+1}</span><span><b>${esc(x.p.cliente)}</b><small>${esc([x.p.indirizzo,x.p.comune].filter(Boolean).join(', '))} · ${esc(CATEG[x.p.categoria||'installazione'])}</small><small>Ora attuale <b>${esc(cur||'—')}</b>${!same&&pr.ora!==cur?` · proposta <b>${pr.ora}</b>`:''}${i||o?' · '+Math.round(km(i?opt[i-1].pos:o,x.pos))+' km dal precedente':''}</small></span><button class="sm" data-open="${esc(x.p.id)}">Scheda</button></li>`}).join('')}</ol>
+     ${np.length?`<h3 style="margin-top:16px">Senza posizione <small>${np.length}</small></h3><p class="hint" style="margin:0 0 8px">Non entrano nel calcolo. ${isTec()?'Quando arrivi premi "Inizia lavoro": la posizione si salva da sola.':'Incolla le coordinate o il link di Google Maps del cliente.'}</p>${np.map(x=>`<div class="mpnp"><span><b>${esc(x.p.cliente)}</b><small>${esc([x.p.indirizzo,x.p.comune].filter(Boolean).join(', '))} · ore ${esc(x.p.ora||'')}</small></span>${isTec()?'':`<span class="mpin"><input placeholder="41.4675, 12.9036 oppure link Maps" data-mpos="${esc(x.p.id)}" aria-label="Posizione di ${esc(x.p.cliente)}"><button class="sm" data-mposok="${esc(x.p.id)}">Salva</button></span>`}</div>`).join('')}${window.APP_GEOCODE&&!isTec()?`<button class="sm" id="mpGeo" style="margin-top:8px">${ic('pin')}Trova le posizioni dagli indirizzi</button>`:''}`:''}</div></div>`}`;
+  $('#app').querySelectorAll('[data-mpt]').forEach(b=>b.onclick=()=>{S.mpT=b.dataset.mpt;vMappa()});
+  $('#app').querySelectorAll('[data-mpd]').forEach(b=>b.onclick=()=>{S.mpD=b.dataset.mpd;vMappa()});
+  const di=$('#mpDi');if(di)di.onchange=()=>{if(di.value){S.mpD=di.value;vMappa()}};
+  const savePos=async(pid,q)=>{const p=S.pratiche[pid],c=S.clienti[p.clienteId];if(c&&!isTec()){c.pos=q;await saveCliente(c)}else{p.pos=q;await savePratica(p)}};
+  $('#app').querySelectorAll('[data-mposok]').forEach(b=>b.onclick=async()=>{const i=$(`[data-mpos="${b.dataset.mposok}"]`),q=parsePos(i.value);if(!q)return toast('Non riconosco la posizione: incolla "lat, lon" o un link di Google Maps');await savePos(b.dataset.mposok,q);toast('Posizione salvata');vMappa()});
+  const ge=$('#mpGeo');if(ge)ge.onclick=async()=>{ge.disabled=true;let ok=0;for(const x of np){try{const q=await window.APP_GEOCODE([x.p.indirizzo,x.p.comune,x.p.prov,'Italia'].filter(Boolean).join(', '));if(q){await savePos(x.p.id,q);ok++}}catch(e){}}toast(ok+' posizioni trovate su '+np.length);vMappa()};
+  const ap=$('#mpApply');if(ap)ap.onclick=async()=>{ap.disabled=true;for(const r of prop){if(r.x.p.ora!==r.ora){r.x.p.ora=r.ora;await savePratica(r.x.p)}}const cf=day.filter(p=>conflitti(p).length);toast('Orari aggiornati'+(cf.length?': controlla '+cf.length+' sovrapposizioni':''));vMappa()};
+  if(t&&day.length)drawMap($('#mpMap'),o,opt,col(t.colore));
+}
+function drawMap(el,o,opt,c){if(!el)return;const pts=[...(o?[{pos:o,o:1}]:[]),...opt];
+  if(!opt.length){el.innerHTML='<div class="empty" style="height:100%;display:grid;place-items:center;border:0">Nessuna posizione da mostrare: aggiungila a destra.</div>';return}
+  if(window.APP_MODE&&!el._try){el._try=1;loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js').then(()=>{if(!document.querySelector('link[href*="leaflet.min.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(l)}
+    el.innerHTML='';const m=L.map(el,{scrollWheelZoom:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+    const ll=pts.map(x=>[x.pos.lat,x.pos.lon]);L.polyline(ll,{color:c,weight:4,opacity:.8}).addTo(m);
+    pts.forEach((x,i)=>L.marker([x.pos.lat,x.pos.lon],{icon:L.divIcon({className:'',html:`<span class="mpm ${x.o?'o':''}" style="--c:${c}">${x.o?'P':o?i:i+1}</span>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(m).bindTooltip(x.o?'Partenza':esc(x.p.cliente)));
+    m.fitBounds(ll,{padding:[30,30],maxZoom:15})}).catch(()=>{el._try=0;svgMap(el,o,opt,c)});svgMap(el,o,opt,c);return}
+  if(!window.APP_MODE)svgMap(el,o,opt,c)}
+function svgMap(el,o,opt,c){const pts=[...(o?[{pos:o,o:1}]:[]),...opt],W=el.clientWidth||600,H=el.clientHeight||380,pad=46;
+  const lat0=pts.reduce((a,x)=>a+x.pos.lat,0)/pts.length,k=Math.cos(lat0*Math.PI/180),X=pts.map(x=>x.pos.lon*k),Y=pts.map(x=>-x.pos.lat);
+  const mnx=Math.min(...X),mxx=Math.max(...X),mny=Math.min(...Y),mxy=Math.max(...Y),sx=(mxx-mnx)||.01,sy=(mxy-mny)||.01,s=Math.min((W-2*pad)/sx,(H-2*pad)/sy);
+  const px=i=>pad+(X[i]-mnx)*s+((W-2*pad)-sx*s)/2,py=i=>pad+(Y[i]-mny)*s+((H-2*pad)-sy*s)/2;
+  const kmPx=s/111*(1/1.3)*1.3,sc=[1,2,5,10,20,50,100].find(v=>v*s/111>60)||100;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%"><defs><pattern id="mpg" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="var(--line)" stroke-width="1"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#mpg)"/>
+   <polyline points="${pts.map((_,i)=>px(i)+','+py(i)).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
+   ${pts.map((x,i)=>`<g><circle cx="${px(i)}" cy="${py(i)}" r="15" fill="${x.o?'var(--ant,#2b3238)':c}" stroke="var(--card)" stroke-width="3"/><text x="${px(i)}" y="${py(i)+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${x.o?'P':o?i:i+1}</text>${x.o?'':`<text x="${px(i)+20}" y="${py(i)+5}" font-size="13" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="4">${esc((x.p.cliente||'').slice(0,22))}</text>`}</g>`).join('')}
+   <g transform="translate(${W-pad-sc*s/111},${H-18})"><rect width="${sc*s/111}" height="5" fill="var(--mut)"/><text y="-6" font-size="12" fill="var(--mut)">${sc} km</text></g></svg>`}
+
+/* ===== Inizio e fine lavoro ===== */
+const tOpen=p=>(p.tempi||[]).find(x=>!x.out);
+const oreReali=(p,live)=>(p.tempi||[]).reduce((a,x)=>a+((x.out||(live?Date.now():x.in))-x.in)/36e5,0);
+const canTimb=p=>!isEst()&&(isTec()?p.tecnico===myTec():true)&&p.statoM!=='annullata';
+function timbBtn(p,big){if(!canTimb(p))return '';const op=tOpen(p),tot=oreReali(p,true);
+  return op?`<button class="tb stop ${big?'big':''}" data-tstop="${esc(p.id)}"><span class="tbi">■</span><span><b>Fine lavoro</b><small data-tel="${op.in}">iniziato alle ${hm(op.in)} · ${fmtH((Date.now()-op.in)/36e5)}</small></span></button>`
+   :stato(p)==='completata'&&!(p.tempi||[]).length?'':`<button class="tb go ${big?'big':''}" data-tstart="${esc(p.id)}"><span class="tbi">▶</span><span><b>${(p.tempi||[]).length?'Riprendi lavoro':'Inizia lavoro'}</b>${tot?`<small>lavorato finora ${fmtH(tot)}</small>`:'<small>segna l\'arrivo dal cliente</small>'}</span></button>`}
+async function timbStart(p){
+  const mine=Object.values(S.pratiche).filter(x=>x.id!==p.id&&tOpen(x)&&(x.tempi||[]).some(z=>!z.out&&z.tec===(isTec()?myTec():p.tecnico)));
+  for(const x of mine){tOpen(x).out=Date.now();await savePratica(x);toast('Chiuso il lavoro aperto da '+x.cliente)}
+  const z={id:uid(),tec:isTec()?myTec():p.tecnico,in:Date.now(),da:S.me?.nome||''};(p.tempi||(p.tempi=[])).push(z);
+  if(window.APP_MODE&&navigator.geolocation){try{const g=await new Promise((r,j)=>navigator.geolocation.getCurrentPosition(r,j,{timeout:6000,maximumAge:60000}));z.gps={lat:+g.coords.latitude.toFixed(6),lon:+g.coords.longitude.toFixed(6),acc:Math.round(g.coords.accuracy)};
+    if(!posOf(p)&&z.gps.acc<300){p.pos={lat:z.gps.lat,lon:z.gps.lon};const c=S.clienti[p.clienteId];if(c&&!isTec()){c.pos=p.pos;await saveCliente(c)}}}catch(e){}}
+  await savePratica(p);if(p.clienteId)sysMsg(p.clienteId,tecOf(p).nome+' ha iniziato il lavoro alle '+hm(z.in));toast('Lavoro iniziato alle '+hm(z.in))}
+async function timbStop(p){const op=tOpen(p);if(!op)return;op.out=Date.now();await savePratica(p);if(p.clienteId)sysMsg(p.clienteId,tecOf(p).nome+' ha finito alle '+hm(op.out)+' ('+fmtH((op.out-op.in)/36e5)+')');toast('Lavoro chiuso: '+fmtH((op.out-op.in)/36e5))}
+function tempiHtml(p){const a=p.tempi||[];if(!a.length)return '';const dt=ts=>{const d=new Date(ts);return ymd(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  return `<div class="card" style="margin-top:20px"><h3>Ore reali dalle timbrature <small>${fmtH(oreReali(p))}</small></h3><div class="scroll"><table class="stack"><thead><tr><th>Tecnico</th><th>Inizio</th><th>Fine</th><th>Durata</th><th></th></tr></thead><tbody>${a.map(z=>`<tr><td>${esc(S.tecnici.find(t=>t.id===z.tec)?.nome||z.da||'')}</td><td><input type="datetime-local" data-tin="${esc(z.id)}" value="${dt(z.in)}"></td><td>${z.out?`<input type="datetime-local" data-tout="${esc(z.id)}" value="${dt(z.out)}">`:'<span class="st in_corso">In corso</span>'}</td><td>${fmtH(((z.out||Date.now())-z.in)/36e5)}</td><td><button class="sm" data-tdel="${esc(z.id)}">Elimina</button></td></tr>`).join('')}</tbody></table></div><p class="hint">Se il campo "Ore lavorate" sopra è vuoto, il margine usa queste ore. Correggi qui se un tecnico ha dimenticato di chiudere.</p></div>`}
+function bindTempi(p,re){const f=id=>(p.tempi||[]).find(z=>z.id===id);
+  $('#tabc').querySelectorAll('[data-tin],[data-tout]').forEach(i=>i.onchange=async()=>{const z=f(i.dataset.tin||i.dataset.tout),v=new Date(i.value).getTime();if(!z||!v)return;z[i.dataset.tin?'in':'out']=v;if(z.out&&z.out<z.in)return toast('La fine è prima dell\'inizio');await savePratica(p);re()});
+  $('#tabc').querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async()=>{p.tempi=(p.tempi||[]).filter(z=>z.id!==b.dataset.tdel);await savePratica(p);re()})}
+setInterval(()=>document.querySelectorAll('[data-tel]').forEach(e=>{const t=+e.dataset.tel;e.textContent='iniziato alle '+hm(t)+' · '+fmtH((Date.now()-t)/36e5)}),30000);
+
+/* ===== Guide per gli utenti ===== */
+const ST3=['admin','ufficio','supervisor'],ST2=['admin','ufficio'],TUTTI=['admin','ufficio','supervisor','tecnico','esterno'];
+const GUIDE=[
+ {id:'primi',t:'Primi passi',i:'sun',min:2,r:TUTTI,d:'Come è fatto il gestionale: menu, ricerca, avvisi.',p:[
+  {t:'Il menu',d:'A sinistra (sul telefono in basso) trovi le sezioni. Vedi solo quelle che servono al tuo ruolo. Se una sezione ha più pagine, compaiono come schede sotto il titolo.',s:'#nav,#bnav'},
+  {t:'La ricerca',d:'Scrivi qui un nome, un codice cliente, una matricola o un numero d\'ordine: trovi subito clienti, pratiche e sopralluoghi.',s:'#gq',x:{r:ST3.concat('tecnico')}},
+  {t:'Avvisi e promemoria',d:'La campanella raccoglie le scadenze importanti e i tuoi promemoria. Il numero arancione indica quante cose aspettano.',s:'#bellB'},
+  {t:'L\'aiuto è sempre qui',d:'Il pulsante "?" in alto apre la guida della pagina in cui ti trovi. Puoi rifare questa guida quando vuoi dalla sezione Guida.',s:'#helpB'}]},
+ {id:'oggi',t:'La tua giornata',i:'sun',min:2,r:['tecnico'],d:'Cosa fare appena apri il gestionale la mattina.',v:'oggi',p:[
+  {t:'Schermata Oggi',d:'Qui trovi i tuoi lavori di oggi in ordine di orario, quelli rimasti aperti dai giorni scorsi e i prossimi.',v:'oggi',s:'.jobs'},
+  {t:'Naviga e Chiama',d:'"Naviga" apre Google Maps con l\'indirizzo del cliente. "Chiama" telefona al cliente senza dover cercare il numero.',v:'oggi',s:'.job .acts a'},
+  {t:'Il giro del giorno',d:'Da Agenda › Giro del giorno vedi tutti i tuoi interventi sulla mappa nell\'ordine più corto, e puoi aprire tutto il percorso in Google Maps.',v:'mappa',s:'#mpGo,.mpbar'}]},
+ {id:'timbra',t:'Inizio e fine lavoro',i:'check',min:1,r:['tecnico','admin','ufficio','supervisor'],d:'Un tocco quando arrivi, uno quando vai via.',p:[
+  {t:'Quando arrivi',d:'Premi "Inizia lavoro" sulla scheda dell\'intervento. Il cliente riceve una nota in chat e, se il telefono lo permette, si salva la posizione del cliente per la mappa.',v:'oggi',s:'.tb'},
+  {t:'Quando vai via',d:'Premi "Fine lavoro". Le ore vengono sommate da sole. Se torni un altro giorno premi "Riprendi lavoro".',s:'.tb'},
+  {t:'Ti sei dimenticato?',d:'Se inizi un altro lavoro, quello rimasto aperto si chiude da solo. L\'ufficio può correggere gli orari nella scheda Economia della pratica.'}]},
+ {id:'sopr',t:'Fare un sopralluogo',i:'pin',min:2,r:['tecnico','admin','ufficio','supervisor'],d:'Tre passaggi sul posto: foto, cosa hai trovato, esito.',p:[
+  {t:'Apri il sopralluogo',d:'Dalla schermata Oggi premi "Inizia sopralluogo". Vai su "Intervento tecnico".'},
+  {t:'1 · Foto del posto',d:'Tocca ogni riquadro e scatta: locale tecnico e caldaia esistente sono obbligatorie, le altre facoltative.'},
+  {t:'2 · Cosa hai trovato',d:'Compila solo quello che vedi: caldaia esistente, scarico fumi, gas, corrente. Nulla è obbligatorio.'},
+  {t:'3 · Esito',d:'Tocca Fattibile, Con adeguamenti o Non fattibile, scegli la caldaia proposta e le ore stimate. Premi "Completa step": l\'ufficio vede subito l\'esito e può fare il preventivo.'}]},
+ {id:'inst',t:'Fare un\'installazione',i:'wrench',min:3,r:['tecnico','admin','ufficio','supervisor'],d:'Gli step dalle prime foto alla firma del cliente.',p:[
+  {t:'Gli step',d:'Nella scheda "Intervento tecnico" gli step sono in ordine: foto prima, smontaggio, installazione, collaudo, foto dopo, firme. Quello da fare è aperto e colorato.'},
+  {t:'Foto guidate',d:'Ogni riquadro dice quale foto serve. Le obbligatorie sono segnate: finché mancano, lo step non si chiude (puoi comunque usare "Completa comunque" scrivendo il motivo).'},
+  {t:'Smontaggio e RAEE',d:'Scrivi marca, matricola e peso della vecchia caldaia: il DDT di ritiro si numera da solo e la caldaia entra nel magazzino RAEE.'},
+  {t:'Collaudo',d:'La lista dei controlli cambia in base al tipo di caldaia. "Segna tutti" spunta in un colpo i controlli fatti, poi scrivi i valori misurati.'},
+  {t:'Firme',d:'Il cliente firma sul telefono con il dito, poi firmi tu. Con le firme la Di.Co è pronta.'}]},
+ {id:'manut',t:'Manutenzioni e guasti',i:'alert',min:2,r:['tecnico','admin','ufficio','supervisor'],d:'Controlli periodici e riparazioni.',p:[
+  {t:'Manutenzione',d:'Gli step sono: foto, controlli e valori di combustione, firme. A fine lavoro la data della prossima manutenzione si aggiorna da sola.'},
+  {t:'Guasto',d:'Leggi la segnalazione del cliente, scrivi il guasto trovato, il lavoro fatto e i ricambi. Se serve un ricambio o un preventivo, sceglilo nell\'esito: l\'ufficio lo vedrà tra le cose da fare.'}]},
+ {id:'offline',t:'Lavorare senza rete',i:'check',min:1,r:['tecnico'],d:'Cosa succede in cantina o in campagna.',p:[
+  {t:'Continua a lavorare',d:'Puoi compilare step, foto e firme anche senza connessione. In basso compare quante modifiche aspettano di essere inviate.'},
+  {t:'Quando torna la rete',d:'Tutto parte da solo. Non chiudere l\'app finché il contatore non sparisce.'}]},
+ {id:'chat',t:'Le chat dei clienti',i:'chat',min:1,r:['tecnico','admin','ufficio','supervisor'],d:'Una conversazione per ogni cliente, come WhatsApp.',v:'messaggi',p:[
+  {t:'Una chat per cliente',d:'Ogni cliente ha la sua chat con ufficio, supervisor e tecnici assegnati. Si crea da sola quando nasce il cliente.',v:'messaggi',s:'#tlist'},
+  {t:'Foto, file e vocali',d:'Puoi mandare testo, foto, PDF e note vocali. Gli avvisi automatici (lavoro iniziato, finito, documenti pronti) compaiono in grigio.'}]},
+ {id:'apri',t:'Aprire un sopralluogo o un intervento',i:'plus',min:2,r:ST3,d:'Quattro scelte e hai finito.',p:[
+  {t:'Il pulsante Nuovo',d:'Da Dashboard, Agenda o Pratiche premi "Nuovo".',v:'dash',s:'[data-new]'},
+  {t:'1 · Cosa',d:'Scegli Sopralluogo, Installazione, Manutenzione o Guasto.',v:'nuova',x:{draft:null},s:'.qcat'},
+  {t:'2 · Cliente',d:'Scrivi nome, codice, telefono o comune e tocca il cliente. Se è nuovo, apri "È un cliente nuovo" e scrivi solo nome, telefono, indirizzo e comune.',v:'nuova',s:'#qa_s,.qcli'},
+  {t:'3 · Quando',d:'Tocca il giorno e l\'ora. Per date lontane usa "Altra data".',v:'nuova',s:'[data-qd]'},
+  {t:'4 · Chi',d:'Tocca il tecnico: accanto al nome vedi se è in zona, occupato o assente. Puoi anche scegliere "Decido dopo".',v:'nuova',s:'.qtec'},
+  {t:'Apri',d:'Premi il pulsante in basso. Committente, ordine e note sono in "Altri dettagli", facoltativi.',v:'nuova',s:'.qgo .pri'}]},
+ {id:'agenda',t:'Agenda: assegnare e spostare',i:'cal',min:2,r:ST3,d:'Colori, trascinamento, interventi da assegnare.',v:'agenda',p:[
+  {t:'Viste',d:'Scegli Giorno, Per tecnico, Settimana o Mese. Ogni tecnico ha il suo colore.',v:'agenda',s:'.seg'},
+  {t:'Mostra e nascondi tecnici',d:'Tocca un nome per nasconderlo o mostrarlo. "Da assegnare" raccoglie gli interventi in grigio senza tecnico.',v:'agenda',s:'.legend'},
+  {t:'Spostare',d:'Trascina un intervento su un altro orario o giorno, oppure tira il bordo in basso per cambiarne la durata. Se c\'è una sovrapposizione o un\'assenza, il bordo diventa rosso.',v:'agenda',s:'.ev'},
+  {t:'Scheda, Chat, Naviga',d:'Su ogni intervento ci sono i pulsanti per aprire la scheda, la chat del cliente e il navigatore.',v:'agenda',s:'.ev'}]},
+ {id:'giro',t:'Il giro del giorno',i:'pin',min:2,r:ST3,d:'Mappa e percorso più corto per ogni tecnico.',v:'mappa',p:[
+  {t:'Scegli tecnico e giorno',d:'In alto tocchi il tecnico e il giorno.',v:'mappa',s:'.mpbar'},
+  {t:'Ordine consigliato',d:'Il gestionale calcola l\'ordine con meno chilometri e mostra quanto si risparmia rispetto agli orari attuali.',v:'mappa',s:'.mpl,.kpi'},
+  {t:'Usa questo ordine',d:'Con un tocco gli orari in agenda vengono riscritti nell\'ordine consigliato, tenendo conto di durata e viaggio.',v:'mappa',s:'#mpApply,.mpcard'},
+  {t:'Posizioni dei clienti',d:'Servono le coordinate: incolla quelle di Google Maps nella scheda del cliente (campo Posizione) o qui sotto. Quando il tecnico preme "Inizia lavoro" si salvano da sole. La partenza è la sede (Impostazioni) o la casa del tecnico.',v:'mappa'}]},
+ {id:'clienti',t:'Clienti e semafori',i:'cli',min:2,r:ST3.concat('esterno'),d:'Trovare un cliente e capire a che punto è.',v:'clienti',p:[
+  {t:'Cercare',d:'Scrivi codice, nome, comune o telefono. Con "Da" e "A" filtri per periodo.',v:'clienti',s:'#qc'},
+  {t:'I semafori',d:'Tre icone per cliente: sopralluogo, installazione, Di.Co. Verde fatto, arancione in corso, rosso in ritardo o problema, grigio non previsto. Passa sopra con il mouse per leggere il dettaglio.',v:'clienti',s:'.sem',x:{r:ST3}},
+  {t:'Filtri rapidi',d:'"Con un rosso" mostra solo i clienti che hanno qualcosa da sistemare.',v:'clienti',s:'[data-csem]',x:{r:ST3}},
+  {t:'Dati riservati',d:'Codice fiscale, telefono ed email sono nascosti: tocca il valore per vederlo 20 secondi.'}]},
+ {id:'doc',t:'Documenti: Di.Co, DDT e invio',i:'doc',min:2,r:ST3,d:'Scaricare e mandare i documenti al cliente o al committente.',p:[
+  {t:'Dove sono',d:'Nella pratica, scheda Documenti. Oppure in Amministrazione › Documenti, l\'elenco di tutti.',v:'documenti',s:'table,.empty'},
+  {t:'Inviare',d:'Premi "Invia": scegli cliente, committente o altro, controlla il messaggio e scegli WhatsApp o email. Ogni invio resta registrato.'},
+  {t:'Excel dei DDT',d:'Con "Excel DDT" scarichi ritiri e conferimenti del periodo scelto.',v:'documenti',s:'#xDdt',x:{r:ST3}}]},
+ {id:'raee',t:'Magazzino RAEE e conferimento',i:'box',min:2,r:ST3,d:'Un unico DDT per tutte le caldaie ritirate.',v:'magazzino',p:[
+  {t:'Il magazzino',d:'Ogni caldaia smontata dai tecnici entra qui da sola con peso e DDT di ritiro.',v:'magazzino',s:'.mag,.empty'},
+  {t:'Conferimento',d:'Quando passa il trasportatore seleziona le caldaie (o "Tutte") e premi "Crea DDT di conferimento".',v:'magazzino',s:'#selAll,#mkConf'}]},
+ {id:'soldi',t:'Preventivi e fatture',i:'euro',min:2,r:ST2,d:'Dal sopralluogo al preventivo, alla fattura.',v:'preventivi',p:[
+  {t:'Preventivo',d:'Dopo un sopralluogo premi "Crea preventivo": le righe arrivano già da catalogo e listino. Scarica il PDF o invialo.',v:'preventivi'},
+  {t:'Accettato',d:'Quando il cliente accetta, cambia lo stato e premi "Crea intervento".'},
+  {t:'Fatture e incassi',d:'Registra la fattura e segnala l\'incasso: le scadenze non pagate compaiono nella Dashboard.',v:'fatture'}]},
+ {id:'import',t:'Importare incarichi da Excel',i:'dl',min:2,r:ST2,d:'Caricare in un colpo gli ordini di un committente.',v:'importa',p:[
+  {t:'Il file',d:'Scegli il file Excel o CSV esportato dal portale del committente. Se serve, scarica il modello.',v:'importa',s:'#imFile'},
+  {t:'Abbina le colonne',d:'Il gestionale riconosce le colonne da solo; controlla e correggi. Se il committente manca, sceglilo per tutte le righe.'},
+  {t:'Controlla e importa',d:'Le righe con errori vengono saltate, gli ordini già presenti non si duplicano. Gli interventi entrano come "Da assegnare".'}]},
+ {id:'squadre',t:'Tecnici, zone e assenze',i:'user',min:2,r:ST3,d:'Squadre, colori, zone e ferie.',v:'tecnici',p:[
+  {t:'Tecnici',d:'Ogni tecnico ha colore, squadra, zone (sigle di provincia) e punto di partenza per il giro.',v:'tecnici',s:'#addTec'},
+  {t:'Assenze',d:'Inserisci ferie, malattie e permessi: in agenda il giorno è segnato e ti avvisa se assegni un lavoro.',v:'assenze',s:'#asNew'}]},
+ {id:'analisi',t:'Analytics ed Excel',i:'chart',min:1,r:['admin'],d:'Margini per periodo, committente, tecnico.',v:'analytics',p:[
+  {t:'Periodo',d:'Scegli Da e A o una scorciatoia (questo mese, anno…).',v:'analytics',s:'[data-rng=an]'},
+  {t:'Scarica Excel',d:'Un file con riepilogo, tutti gli interventi con i costi, e i margini per committente, tecnico e tipo di caldaia.',v:'analytics',s:'#xAn'}]},
+ {id:'setup',t:'Configurazione iniziale',i:'set',min:4,r:['admin'],d:'Le cose da fare una volta sola prima di partire.',v:'impostazioni',p:[
+  {t:'Dati dell\'impresa',d:'Ragione sociale, sede, P.IVA, responsabile tecnico: vanno in tutti i documenti. Scrivi anche la posizione della sede per il giro del giorno.',v:'impostazioni',s:'#rs'},
+  {t:'Firme',d:'Fai firmare il responsabile tecnico e il titolare: le firme entrano nelle Di.Co.',v:'impostazioni',s:'canvas[data-cfsig]'},
+  {t:'Listino e contatti',d:'Per ogni committente il compenso per tipo di caldaia e l\'email a cui mandare i documenti.',v:'impostazioni',s:'[data-li]'},
+  {t:'Tecnici',d:'Crea i tecnici con colore, zone e partenza.',v:'tecnici',s:'#addTec'},
+  {t:'Utenti',d:'Crea gli accessi per ufficio, supervisor, tecnici e aziende esterne. Ognuno vede solo quello che gli serve.',v:'utenti'}]},
+ {id:'utenti',t:'Utenti e permessi',i:'key',min:1,r:['admin'],d:'Chi entra e cosa vede.',v:'utenti',p:[
+  {t:'Ruoli',d:'Amministratore vede tutto. Amministrazione non vede Analytics né Impostazioni. Supervisor non vede soldi. Tecnico vede solo i propri lavori. Azienda esterna vede solo i propri clienti.',v:'utenti'},
+  {t:'Nuovo utente',d:'Scegli il ruolo, scrivi nome ed email e manda il link di accesso che compare.',v:'utenti'}]},
+ {id:'esterno',t:'Per le aziende esterne',i:'brief',min:2,r:['esterno'],d:'Creare il cliente e il sopralluogo con importo e data.',v:'clienti',p:[
+  {t:'Il cliente',d:'Premi "Nuovo cliente" e compila l\'anagrafica.',v:'clienti',s:'[data-newcli]'},
+  {t:'Il sopralluogo',d:'Dalla scheda del cliente premi "Sopralluogo": indica l\'importo che riconoscete per l\'installazione, la data e l\'ora dell\'intervento, e le foto.'},
+  {t:'Lo stato dei lavori',d:'Nella scheda del cliente vedi quando l\'intervento è assegnato e quando è completato.'}]}];
+const HELPV={oggi:'oggi',dash:'primi',agenda:'agenda',mappa:'giro',clienti:'clienti',cliente:'clienti',nuova:'apri',pratiche:'apri',pratica:'inst',messaggi:'chat',documenti:'doc',magazzino:'raee',preventivi:'soldi',prev:'soldi',fatture:'soldi',importa:'import',tecnici:'squadre',assenze:'squadre',analytics:'analisi',impostazioni:'setup',utenti:'utenti',sopr:'sopr'};
+const myGuide=()=>GUIDE.filter(g=>g.r.includes(ruolo()||'admin'));
+const gDone=()=>{try{return JSON.parse(localStorage.getItem('guideFatte')||'[]')}catch(e){return []}};
+const gMark=id=>{try{const a=new Set(gDone());a.add(id);localStorage.setItem('guideFatte',JSON.stringify([...a]))}catch(e){}};
+function vGuida(){
+  $('#ttl').textContent='Guida';$('#sub').textContent='Impara a usare il gestionale da solo, un passo alla volta';$('#topact').innerHTML='';
+  const gs=myGuide(),dn=new Set(gDone()),q=(S.gq||'').toLowerCase(),R=RUOLI[ruolo()||'admin'];
+  const vis=gs.filter(g=>!q||(g.t+' '+g.d+' '+g.p.map(x=>x.t+' '+x.d).join(' ')).toLowerCase().includes(q));
+  const cur=S.gOpen&&gs.find(g=>g.id===S.gOpen);
+  $('#app').innerHTML=cur?`<button class="sm" id="gBack">${ic('l')}Tutte le guide</button>
+   <div class="gdet"><div class="gh"><span class="gi">${ic(cur.i)}</span><div><h2>${esc(cur.t)}</h2><p class="hint" style="margin:4px 0 0">${esc(cur.d)} · ${cur.min} min</p></div><button class="pri" id="gTour">${ic('check')}Mostrami nel programma</button></div>
+   <ol class="gsteps">${cur.p.filter(okStep).map((s,i)=>`<li><span class="mn">${i+1}</span><div><b>${esc(s.t)}</b><p>${esc(s.d)}</p>${s.v&&can(s.v)?`<button class="sm" data-gstep="${i}">Vai a questo passo</button>`:''}</div></li>`).join('')}</ol>
+   <div class="actions"><button id="gDone" ${dn.has(cur.id)?'disabled':''}>${dn.has(cur.id)?'Già letta ✓':'Segna come letta'}</button>${(()=>{const n=vis[vis.indexOf(cur)+1];return n?`<button class="pri" data-gopen="${n.id}">Prossima: ${esc(n.t)}</button>`:''})()}</div></div>`
+  :`<div class="ghero"><div><h2>Ciao${S.me?.nome?' '+esc(String(S.me.nome).split(' ')[0]):''}, sei ${esc(R?.n||'')}</h2><p>${gs.length} guide per il tuo ruolo · ne hai lette ${gs.filter(g=>dn.has(g.id)).length}. Ogni guida si legge in un paio di minuti; con "Mostrami nel programma" ti accompagna direttamente sulle schermate.</p></div><div class="gprog"><i style="width:${gs.length?gs.filter(g=>dn.has(g.id)).length/gs.length*100:0}%"></i></div></div>
+   <div class="bar"><input id="gsq" type="search" placeholder="Cerca nelle guide: firma, DDT, assegnare, excel…" value="${esc(S.gq||'')}"></div>
+   <div class="ggrid">${vis.map(g=>`<button class="gcard ${dn.has(g.id)?'done':''}" data-gopen="${g.id}"><span class="gi">${ic(g.i)}</span><b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${g.p.filter(okStep).length} passi · ${g.min} min${dn.has(g.id)?' · letta ✓':''}</small></button>`).join('')||'<div class="empty">Nessuna guida trovata.</div>'}</div>
+   <p class="hint" style="margin-top:18px">In ogni pagina il pulsante <b>?</b> in alto apre la guida di quella pagina.</p>`;
+  const gq=$('#gsq');if(gq)gq.oninput=e=>{S.gq=e.target.value;const p=e.target.selectionStart;vGuida();const i=$('#gsq');i.focus();i.setSelectionRange(p,p)};
+  $('#app').querySelectorAll('[data-gopen]').forEach(b=>b.onclick=()=>{S.gOpen=b.dataset.gopen;vGuida();window.scrollTo(0,0)});
+  const bk=$('#gBack');if(bk)bk.onclick=()=>{S.gOpen=null;vGuida()};
+  const gd=$('#gDone');if(gd)gd.onclick=()=>{gMark(cur.id);vGuida()};
+  const gt=$('#gTour');if(gt)gt.onclick=()=>tour(cur,0);
+  $('#app').querySelectorAll('[data-gstep]').forEach(b=>b.onclick=()=>tour(cur,+b.dataset.gstep));
+}
+function okStep(s){return !s.x?.r||s.x.r.includes(ruolo()||'admin')}
+function tourGo(s){if(!s.v||!can(s.v)&&!['nuova','mappa','sopr','pratica','prev'].includes(s.v))return;if(S.view!==s.v||s.x)go(s.v,Object.assign({},s.x&&!s.x.r?s.x:{}))}
+function tour(g,i){const ps=g.p.filter(okStep);if(i>=ps.length){tourEnd();gMark(g.id);toast('Guida completata: '+g.t);return}if(i<0)i=0;const s=ps[i];
+  tourGo(s);setTimeout(()=>{let el=null;if(s.s)for(const q of s.s.split(',')){for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width&&r.height){el=e;break}}if(el)break}
+    if(el)el.scrollIntoView({block:'center',behavior:'instant'});
+    let ov=$('#tour');if(!ov){ov=document.createElement('div');ov.id='tour';document.body.append(ov)}
+    const r=el?el.getBoundingClientRect():null,pad=6;
+    ov.innerHTML=`${r?`<div class="thl" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>`:'<div class="thl none"></div>'}
+     <div class="tbub" role="dialog" aria-labelledby="tbT"><small>${esc(g.t)} · passo ${i+1} di ${ps.length}</small><b id="tbT">${esc(s.t)}</b><p>${esc(s.d)}</p><div class="actions" style="margin:0">${i?'<button class="sm" id="tbPrev">Indietro</button>':''}<button class="sm pri" id="tbNext">${i===ps.length-1?'Fine':'Avanti'}</button><button class="sm" id="tbX" style="margin-left:auto">Esci</button></div></div>`;
+    const b=ov.querySelector('.tbub'),bw=Math.min(360,innerWidth-24);b.style.width=bw+'px';
+    if(r){const below=r.bottom+14+b.offsetHeight<innerHeight;b.style.top=(below?r.bottom+14:Math.max(12,r.top-14-b.offsetHeight))+'px';b.style.left=Math.min(innerWidth-bw-12,Math.max(12,r.left))+'px'}else{b.style.top=Math.max(12,(innerHeight-b.offsetHeight)/2)+'px';b.style.left=(innerWidth-bw)/2+'px'}
+    $('#tbNext').onclick=()=>tour(g,i+1);const pv=$('#tbPrev');if(pv)pv.onclick=()=>tour(g,i-1);$('#tbX').onclick=tourEnd;$('#tbNext').focus()},s.v&&S.view!==s.v||s.x?350:60)}
+function welcomeHtml(){let no=0;try{no=localStorage.getItem('guidaNo')}catch(e){}return !gDone().length&&!no?`<div class="gwel"><span class="gi">${ic('help')}</span><div><b>Nuovo qui?</b><span>Le guide ti spiegano il gestionale un passo alla volta, direttamente sulle schermate.</span></div><button class="pri" data-v="guida">Apri la guida</button><button class="sm" id="gNo">No grazie</button></div>`:''}
+function tourEnd(){const o=$('#tour');if(o)o.remove()}
+addEventListener('keydown',e=>{if(e.key==='Escape')tourEnd()});
 
 /* ===== Semafori operativi per cliente ===== */
 const SEMC={v:'#16a34a',a:'#f08c00',r:'#e03131',g:'#adb5bd'};
@@ -1980,13 +2253,13 @@ function vTecnici(){
 }
 function formTec(t){
   t=t||{id:uid(),colore:PALETTE[S.tecnici.length%PALETTE.length]};let c=t.colore;
-  $('#tf').innerHTML=`<fieldset style="margin-top:22px"><legend>${S.tecnici.some(x=>x.id===t.id)?'Modifica tecnico':'Nuovo tecnico'}</legend><div class="grid">${F('t_nome','Nome e cognome *',t.nome)}${SEL('t_sq','Squadra',SQUADRE,t.squadra)}${F('t_tel','Telefono',t.tel,'tel')}${F('t_zone','Zone (sigle province, es. LT, RM, FR)',t.zone)}${F('t_co','Costo orario € (per Analytics)',t.costoOra??cfg().costoOra,'number','step="0.5"')}</div>
+  $('#tf').innerHTML=`<fieldset style="margin-top:22px"><legend>${S.tecnici.some(x=>x.id===t.id)?'Modifica tecnico':'Nuovo tecnico'}</legend><div class="grid">${F('t_nome','Nome e cognome *',t.nome)}${SEL('t_sq','Squadra',SQUADRE,t.squadra)}${F('t_tel','Telefono',t.tel,'tel')}${F('t_zone','Zone (sigle province, es. LT, RM, FR)',t.zone)}${F('t_part','Partenza del giro, se non dalla sede (coordinate o link Maps)',t.partenza)}${F('t_co','Costo orario € (per Analytics)',t.costoOra??cfg().costoOra,'number','step="0.5"')}</div>
    <label style="margin-top:14px">Colore in agenda</label><div class="sw">${PALETTE.map(p=>`<button type="button" style="--c:${p}" data-sw="${p}" aria-pressed="${p===c}" aria-label="Colore ${p}"></button>`).join('')}<input type="color" id="t_col" value="${col(c)}" style="width:52px;height:36px;padding:2px" aria-label="Colore personalizzato"></div>
    <div class="actions"><button class="pri" id="t_ok">Salva</button><button id="t_x">Annulla</button>${S.tecnici.some(x=>x.id===t.id)?'<button id="t_del">Elimina</button>':''}</div></fieldset>`;
   const sw=$('#tf').querySelectorAll('[data-sw]');
   sw.forEach(b=>b.onclick=()=>{c=b.dataset.sw;$('#t_col').value=c;sw.forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('#t_col').oninput=e=>{c=e.target.value;sw.forEach(x=>x.setAttribute('aria-pressed',false))};
-  $('#t_ok').onclick=async()=>{const n=$('#t_nome').value.trim();if(!n)return toast('Inserisci il nome');await saveTec({id:t.id,nome:n,squadra:$('#t_sq').value,tel:$('#t_tel').value.trim(),zone:$('#t_zone').value.trim().toUpperCase(),costoOra:+$('#t_co').value||0,colore:col(c)});toast('Tecnico salvato');vTecnici()};
+  $('#t_ok').onclick=async()=>{const n=$('#t_nome').value.trim();if(!n)return toast('Inserisci il nome');await saveTec({id:t.id,nome:n,squadra:$('#t_sq').value,tel:$('#t_tel').value.trim(),zone:$('#t_zone').value.trim().toUpperCase(),partenza:$('#t_part').value.trim(),costoOra:+$('#t_co').value||0,colore:col(c)});toast('Tecnico salvato');vTecnici()};
   $('#t_x').onclick=()=>$('#tf').innerHTML='';
   const del=$('#t_del');if(del)del.onclick=async()=>{if(plist().some(p=>p.tecnico===t.id&&stato(p)!=='completata'))return toast('Ha interventi aperti: riassegnali prima');await delTec(t);vTecnici()};
   $('#t_nome').focus();$('#tf').scrollIntoView({behavior:'smooth'});
@@ -2006,7 +2279,7 @@ function vImp(){
   <fieldset><legend>Firme per la Di.Co</legend><p class="hint" style="margin:0 0 10px">Firmano una volta sola: la firma viene stampata su ogni Di.Co. Le firme fatte a dito non sono una firma digitale qualificata.</p><div class="sigs">
    ${[['firmaRT','Responsabile tecnico'],['firmaTit','Titolare / legale rappresentante']].map(([k,l])=>`<div class="sigbox"><h4>${l}</h4>${c[k]?`<img src="${esc(c[k])}" alt="Firma ${l}" class="sigimg"><div class="actions"><button type="button" data-cfsigdel="${k}">Rifai firma</button></div>`:`<canvas class="sig" data-cfsig="${k}"></canvas><div class="actions"><button type="button" data-cfsigclear="${k}">Cancella</button><button type="button" class="pri" data-cfsigok="${k}">Salva firma</button></div>`}</div>`).join('')}</div></fieldset>
   <fieldset><legend>Impresa installatrice (intestazione Di.Co e DDT)</legend><div class="grid">
-   ${F('rs','Ragione sociale',c.rs)}${F('ind','Sede (indirizzo completo)',c.ind)}${F('piva','P.IVA',c.piva)}${F('tel2','Telefono / email',c.tel)}
+   ${F('rs','Ragione sociale',c.rs)}${F('ind','Sede (indirizzo completo)',c.ind)}${F('sedePos','Posizione della sede per il giro (coordinate o link Google Maps)',c.sedePos)}${F('piva','P.IVA',c.piva)}${F('tel2','Telefono / email',c.tel)}
    ${F('cciaa','Iscrizione CCIAA / REA',c.cciaa)}${F('rt','Responsabile tecnico',c.rt)}
   </div></fieldset>
   <fieldset><legend>Ritiro RAEE e DDT</legend><div class="grid">
@@ -2022,7 +2295,7 @@ function vImp(){
   <div class="actions"><button class="pri" type="submit">Salva impostazioni</button></div></form>`;
   $('#app').querySelectorAll('canvas[data-cfsig]').forEach(cv=>{const k=cv.dataset.cfsig,pd=sigPad(cv);$(`[data-cfsigclear="${k}"]`).onclick=pd.clear;$(`[data-cfsigok="${k}"]`).onclick=async()=>{if(pd.empty())return toast('Manca la firma');await saveCfg(Object.assign(cfg(),{[k]:pd.data()}));toast('Firma salvata');vImp()}});
   $('#app').querySelectorAll('[data-cfsigdel]').forEach(b=>b.onclick=async()=>{const o=cfg();delete o[b.dataset.cfsigdel];await saveCfg(o);vImp()});
-  $('#fi').onsubmit=async e=>{e.preventDefault();const o={};o.costoOra=+$('#costoOra').value||0;o.ggPag=+$('#ggPag').value||30;o.kmCosto=+$('#kmCosto').value||0;o.listino={};document.querySelectorAll('[data-li]').forEach(el=>{if(el.value==='')return;const [i,k]=el.dataset.li.split('|');(o.listino[COMMITTENTI[+i]]||={})[k]=+el.value});['rs','ind','piva','cciaa','rt','sm_nome','sm_ind','sm_aut','cer','raggr','mag_ind','tr_nome','tr_piva','tr_albo'].forEach(k=>o[k]=$('#'+k).value.trim());o.confNext=Math.max(1,parseInt($('#confNext').value)||1);o.tel=$('#tel2').value.trim();o.ddtNext=Math.max(1,parseInt($('#ddtNext').value)||1);o.commMail={};COMMITTENTI.filter(x=>x!=='Cliente diretto').forEach((cm,i)=>{const v=$('#cm_'+i).value.trim();if(v)o.commMail[cm]=v});await saveCfg(Object.assign(cfg(),o));toast('Impostazioni salvate')};
+  $('#fi').onsubmit=async e=>{e.preventDefault();const o={};o.costoOra=+$('#costoOra').value||0;o.ggPag=+$('#ggPag').value||30;o.kmCosto=+$('#kmCosto').value||0;o.listino={};document.querySelectorAll('[data-li]').forEach(el=>{if(el.value==='')return;const [i,k]=el.dataset.li.split('|');(o.listino[COMMITTENTI[+i]]||={})[k]=+el.value});['rs','ind','sedePos','piva','cciaa','rt','sm_nome','sm_ind','sm_aut','cer','raggr','mag_ind','tr_nome','tr_piva','tr_albo'].forEach(k=>o[k]=$('#'+k).value.trim());o.confNext=Math.max(1,parseInt($('#confNext').value)||1);o.tel=$('#tel2').value.trim();o.ddtNext=Math.max(1,parseInt($('#ddtNext').value)||1);o.commMail={};COMMITTENTI.filter(x=>x!=='Cliente diretto').forEach((cm,i)=>{const v=$('#cm_'+i).value.trim();if(v)o.commMail[cm]=v});await saveCfg(Object.assign(cfg(),o));toast('Impostazioni salvate')};
 }
 
 /* ===== PDF ===== */
@@ -2122,7 +2395,11 @@ document.addEventListener('click',e=>{if(S.noClick&&Date.now()-S.noClick<500)ret
   if(t.closest('[data-newpcli]')){go('nuova',{draft:{clienteId:S.curC}});return}
   const ct=t.closest('[data-ctab]');if(ct){S.ctab=ct.dataset.ctab;vCliente();return}
   const mb=t.closest('.msk');if(mb){if(mb.dataset.on){mb.firstChild.textContent=maskV(mb.dataset.full,mb.dataset.mk);delete mb.dataset.on;return}mb.firstChild.textContent=mb.dataset.full;mb.dataset.on=1;setTimeout(()=>{if(mb.isConnected&&mb.dataset.on){mb.firstChild.textContent=maskV(mb.dataset.full,mb.dataset.mk);delete mb.dataset.on}},20000);return}
+  if(t.closest('#gNo')){try{localStorage.setItem('guidaNo','1')}catch(e){}t.closest('.gwel').remove();return}
   if(t.closest('#bellB')){bellPanel();return}
+  if(t.closest('#helpB')){tourEnd();const pr=S.view==='pratica'&&S.pratiche[S.cur];const id=pr&&pr.categoria==='sopralluogo'?'sopr':pr&&(pr.categoria==='manutenzione'||pr.categoria==='guasto')?'manut':HELPV[S.view]||'primi';go('guida',{gOpen:myGuide().some(g=>g.id===id)?id:null});return}
+  const ts1=t.closest('[data-tstart]');if(ts1){const p=S.pratiche[ts1.dataset.tstart];if(p){ts1.disabled=true;timbStart(p).then(render)}return}
+  const ts2=t.closest('[data-tstop]');if(ts2){const p=S.pratiche[ts2.dataset.tstop];if(p){ts2.disabled=true;timbStop(p).then(render)}return}
   if(t.closest('#bmore')){$('#bsheet').hidden=!$('#bsheet').hidden;return}
   if(t.closest('.gri')){$('#gr').hidden=true;$('#gq').value=''}else if(!t.closest('.gs'))$('#gr').hidden=true;
   const as=t.closest('[data-assign]');if(as){apop(as,as.dataset.assign);return}
@@ -2170,7 +2447,7 @@ const timer=setTimeout(()=>{if(!S.ready)note.textContent='Archivio non raggiungi
   try{US=await window.claude?.use('user')}catch(e){US=null}
   try{AS=await window.claude?.use('assets')}catch(e){AS=null}
   try{DICT=await window.claude?.use('dictation')}catch(e){DICT=null}
-  const busy=()=>{const a=document.activeElement;return ['pratica','nuova','impostazioni','cliente','sopr','utenti','messaggi','magazzino','catalogo','prev','fatture','manutenzioni','assenze','importa'].includes(S.view)||(a&&a.matches('input,select,textarea'))||$('#tf')?.innerHTML};
+  const busy=()=>{const a=document.activeElement;return ['pratica','nuova','impostazioni','cliente','sopr','utenti','messaggi','magazzino','catalogo','prev','fatture','manutenzioni','assenze','importa','guida'].includes(S.view)||(a&&a.matches('input,select,textarea'))||$('#tf')?.innerHTML};
   try{db=await window.claude?.use('db')}catch(e){db=null}
   if(!db){clearTimeout(timer);S.me=null;note.textContent='Modalità prova: i dati restano in questa sessione.';render();return}
   if(US){try{S.me={id:await US.id(),owner:!!(await US.isOwner())};try{const m=await US.me();S.me.email=m?.email||''}catch(e){}}catch(e){S.me={id:'',owner:false}}}else S.me={id:'',owner:false};

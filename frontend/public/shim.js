@@ -192,6 +192,7 @@
   /* ------------------------------------------------ accesso */
   let resolveReady; const ready = new Promise(r => (resolveReady = r));
   window.APP_INVITE = async uid => location.origin + (await j('POST', '/auth/invite/' + encodeURIComponent(uid))).path;
+  window.APP_GEOCODE = async q => (await j('GET', '/geocode?q=' + encodeURIComponent(q))).pos;
   window.APP_MAIL_ON = false;
   ready.then(() => j('GET', '/mail/state').then(r => { window.APP_MAIL_ON = !!r.on; }).catch(() => {}));
   window.APP_MAIL = async ({ to, subject, body, blob, name }) => {

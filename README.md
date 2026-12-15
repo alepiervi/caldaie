@@ -4,6 +4,10 @@ Gestionale operativo per un'impresa che **installa caldaie per conto di committe
 
 L'applicazione è **già funzionante**: backend con login, ruoli e permessi applicati ai dati, frontend completo. Struttura compatibile con Emergent (FastAPI + MongoDB, rotte sotto `/api`).
 
+## Guida per gli utenti
+
+Vedi `docs/GUIDA_UTENTE.md` (la stessa guida è dentro il programma, sezione **Guida**).
+
 ## Struttura
 
 | Percorso | Contenuto |

@@ -86,3 +86,9 @@ Magazzino = pratiche con `ddtNum`, senza `noRitiro`, senza `conf`, non annullate
 
 ## pratiche — categoria sopralluogo
 `categoria: 'sopralluogo'`, `soprId` (scheda creata alla chiusura). Dati dello step in `dati.sp_*`: v_marca, v_modello, v_anno, v_alim, pos, fumi, gas, cond, ele, esito ('ok'|'adeg'|'no'), tipo, kw, ore, extra, note.
+
+## posizioni
+`clienti.pos`, `pratiche.pos` = `{lat, lon}`; `config.sedePos` e `tecnici.partenza` = testo (coordinate o link Google Maps).
+
+## pratiche.tempi[] (inizio e fine lavoro)
+`{id, tec, in (ms), out (ms|assente se in corso), da, gps{lat, lon, acc}}`

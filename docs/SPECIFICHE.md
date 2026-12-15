@@ -176,6 +176,15 @@ Nell'elenco clienti (colonna "Stato lavori"), nella scheda cliente e nell'Excel,
 - **Di.Co**: verde consegnata (spunta "Di.Co firmata e consegnata"); arancione pronta da consegnare; rosso da consegnare da più di 7 giorni; grigio nessuna installazione chiusa.
 Filtri rapidi "Con un rosso" / "Con un arancione". Le pratiche annullate non contano.
 
+### 4.23 Giro del giorno
+Agenda › Giro del giorno: per tecnico e giorno, mappa con gli interventi numerati e l'ordine con meno chilometri (tutte le permutazioni fino a 8 tappe, oltre vicino più prossimo + 2-opt; distanza in linea d'aria +30%, 45 km/h). Mostra km, tempo di guida e risparmio rispetto all'ordine attuale; "Apri il giro in Google Maps" con tutte le tappe; "Usa questo ordine in agenda" riscrive gli orari (durata + viaggio, arrotondati al quarto d'ora). Partenza: posizione della sede (Impostazioni) o del tecnico (scheda tecnico). Posizione dei clienti: campo "Posizione" (coordinate o link Google Maps), automatica con "Inizia lavoro" (GPS, solo app), oppure dagli indirizzi con `GET /api/geocode` (OpenStreetMap Nominatim, in cache). Nel prototipo la mappa è disegnata senza sfondo cartografico; nell'app usa Leaflet + OpenStreetMap.
+
+### 4.24 Inizio e fine lavoro
+Pulsante grande "Inizia lavoro" / "Fine lavoro" su Oggi e nella pratica: sessioni in `pratiche.tempi[]` (più giorni possibili, "Riprendi lavoro"). Avviso in chat al cliente. Un lavoro rimasto aperto si chiude quando il tecnico ne inizia un altro. Le ore reali entrano nell'Economia se il campo ore non è stato scritto a mano; l'ufficio corregge le sessioni nella scheda Economia. Dashboard: riquadro "Al lavoro adesso".
+
+### 4.25 Guide
+Sezione Guida per tutti i ruoli: 21 guide filtrate per ruolo, ricerca, avanzamento (letta/non letta), "Mostrami nel programma" con evidenziazione degli elementi sulle schermate reali, pulsante "?" in ogni pagina che apre la guida pertinente, invito "Nuovo qui?" al primo accesso. Testo completo in `docs/GUIDA_UTENTE.md` (generato con `node tools/genera_guida.js`).
+
 ## 5. Stato dello sviluppo
 
 **Già fatto in questo repository**

@@ -9,6 +9,7 @@ Modello di archiviazione: una collezione Mongo `docs` con un documento per ogni 
 `seq` cresce a ogni scrittura e alimenta il feed delle modifiche (/api/db/changes).
 I permessi per ruolo sono applicati QUI, in lettura e in scrittura.
 """
+import asyncio
 import os
 import secrets
 import time
@@ -657,6 +658,44 @@ async def mail_send(to: str = Form(...), subject: str = Form(...), body: str = F
     except Exception:
         raise HTTPException(502, "Il server di posta ha rifiutato l'invio: controlla le impostazioni SMTP")
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- posizioni (giro del giorno)
+GEO_URL = os.environ.get("GEOCODER_URL", "https://nominatim.openstreetmap.org/search")
+GEO_UA = os.environ.get("GEOCODER_UA", "crm-caldaie/1.0 (" + (os.environ.get("SMTP_FROM") or "admin@example.com") + ")")
+
+
+@api.get("/geocode")
+async def geocode(q: str, ctx: Ctx = Depends(current)):
+    """Indirizzo -> coordinate (OpenStreetMap Nominatim, max 1 richiesta/secondo, risultati in cache)."""
+    if ctx.ruolo not in ("admin", "ufficio", "supervisor"):
+        raise HTTPException(403, "Non consentito")
+    q = q.strip()[:200]
+    if not q:
+        raise HTTPException(400, "Indirizzo vuoto")
+    key = q.lower()
+    hit = await db.geocache.find_one({"_id": key})
+    if hit:
+        return {"pos": hit.get("pos")}
+    import json as _json
+    import urllib.parse
+    import urllib.request
+    from starlette.concurrency import run_in_threadpool
+
+    def _get():
+        url = GEO_URL + "?" + urllib.parse.urlencode({"q": q, "format": "json", "limit": 1, "countrycodes": "it"})
+        req = urllib.request.Request(url, headers={"User-Agent": GEO_UA, "Accept-Language": "it"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return _json.loads(r.read().decode())
+
+    try:
+        res = await run_in_threadpool(_get)
+        await asyncio.sleep(1)  # rispetto del limite di Nominatim
+    except Exception:
+        raise HTTPException(502, "Servizio di geolocalizzazione non raggiungibile")
+    pos = {"lat": round(float(res[0]["lat"]), 6), "lon": round(float(res[0]["lon"]), 6)} if res else None
+    await db.geocache.update_one({"_id": key}, {"$set": {"pos": pos, "ts": time.time()}}, upsert=True)
+    return {"pos": pos}
 
 
 @api.get("/health")
