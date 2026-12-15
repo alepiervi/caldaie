@@ -124,7 +124,7 @@ legend{font-weight:800;padding:0 6px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
-.tabs button{border:0;border-radius:0;background:none;color:var(--mut);white-space:nowrap}
+.tabs button{border:0;border-radius:0;background:none;color:var(--mut);white-space:nowrap;flex:none}
 .tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
 .ph-head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
 .ph-head h2{font-size:clamp(26px,3.5vw,38px)}
@@ -303,7 +303,7 @@ table th{font-size:12.5px;text-transform:none}
  #bsheet:not([hidden]){display:grid;position:fixed;left:10px;right:10px;bottom:84px;z-index:16;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 48px -16px #0f172a80;padding:8px;gap:2px}
  #bsheet button{justify-content:flex-start;border:0;background:none;min-height:52px;font-size:16px}
  #app{padding-bottom:110px}
- .top{padding:12px 16px}.top p{display:none}.gs{order:3;flex-basis:100%;max-width:none}
+ .top{padding:12px 16px;position:static}.top p{display:none}.gs{order:3;flex-basis:100%;max-width:none}.top .actions button{min-height:40px;padding:0 12px}
  .chat{height:calc(100vh - 250px)}
 }
 </style>
@@ -394,6 +394,20 @@ table.mag tr.on td{background:color-mix(in srgb,var(--pri) 8%,var(--card))}
 .recbar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:color-mix(in srgb,var(--bad) 10%,var(--card));border-top:1px solid var(--line)}
 .rdot{width:12px;height:12px;border-radius:50%;background:var(--bad);animation:pl 1s infinite}
 </style>
+<style>
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.slot{position:relative;margin:0;aspect-ratio:4/3;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:10px;cursor:pointer;border:2px dashed var(--line);background:var(--panel);color:var(--mut);font-size:13px}
+.slot b{color:var(--ink);font-size:14px;line-height:1.2}.slot svg.i{width:26px;height:26px}
+.slot.req{border-color:color-mix(in srgb,var(--pri) 55%,transparent);background:color-mix(in srgb,var(--pri) 7%,var(--card));color:var(--pri)}
+.slot.add{border-style:dotted}
+.slot.ok{padding:0;border:2px solid var(--ok);cursor:default}.slot.ok img{width:100%;height:100%;object-fit:cover}
+.slot.ok figcaption{position:absolute;inset:auto 0 0;display:flex;gap:4px;align-items:center;background:#101418cc;color:#fff;font-size:12.5px;padding:4px 8px;text-align:left}.slot.ok figcaption svg{width:14px;height:14px;color:#4cc38a}
+.slot.ok button{position:absolute;top:6px;right:6px;min-height:30px;padding:0 9px;background:#101418cc;color:#fff;border:0}
+.ckl label{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.ckl label.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.ckl em{font-style:normal}
+.sigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.sigbox h4{margin:0 0 4px;font-size:16px}.sigimg{max-width:100%;height:120px;background:#fff;border-radius:10px;border:1px solid var(--line)}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
@@ -423,14 +437,32 @@ const SQUADRE=['Squadra 1','Squadra 2','Squadra 3','Squadra 4'];
 const PALETTE=['#2563eb','#e11d48','#059669','#d97706','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#475569'];
 const RAGGR=['R1 – Apparecchiature refrigeranti','R2 – Grandi bianchi','R3 – TV e monitor','R4 – Piccoli elettrodomestici, IT','R5 – Sorgenti luminose','Non RAEE – rottame metallico'];
 const STEPS=[
-  {k:'prima',t:'Foto prima dell\'intervento',s:'Locale tecnico, vecchia caldaia, targhetta, scarico fumi',min:3,lab:['Locale tecnico','Vecchia caldaia','Targhetta vecchia caldaia','Scarico fumi / canna','Attacchi idraulici e gas','Altro']},
-  {k:'smontaggio',t:'Smontaggio e ritiro vecchia caldaia',s:'Dati per il DDT di ritiro RAEE',min:1,lab:['Caldaia smontata','Targhetta matricola','Altro']},
-  {k:'installazione',t:'Installazione nuova caldaia',s:'Dati e foto delle etichette',min:2,lab:['Targa dati caldaia','Etichetta energetica','Etichetta matricola','Altro']},
-  {k:'collaudo',t:'Collaudo e messa in funzione',s:'Prove, analisi di combustione, libretto',min:0,lab:['Scontrino analisi fumi','Altro']},
-  {k:'dopo',t:'Foto installazione completata',s:'Vista d\'insieme, collegamenti, scarico, locale in ordine',min:3,lab:['Caldaia installata','Collegamenti idraulici e gas','Scarico fumi','Locale pulito','Altro']},
-  {k:'firma',t:'Firma cliente e chiusura',s:'Il cliente firma sul telefono del tecnico',min:0}
+  {k:'prima',t:'Foto prima dell\'intervento',s:'Locale tecnico, vecchia caldaia e targhetta',req:['Locale tecnico','Vecchia caldaia','Targhetta vecchia caldaia'],opt:['Scarico fumi / canna','Attacchi idraulici e gas']},
+  {k:'smontaggio',t:'Smontaggio e ritiro vecchia caldaia',s:'Dati per il DDT di ritiro RAEE',req:['Targhetta matricola'],opt:['Caldaia smontata']},
+  {k:'installazione',t:'Installazione nuova caldaia',s:'Dati e foto delle etichette',req:['Targa dati caldaia','Etichetta energetica'],opt:['Etichetta matricola']},
+  {k:'collaudo',t:'Collaudo e messa in funzione',s:'Controlli per tipo di caldaia e valori misurati',req:[],opt:['Scontrino analisi fumi']},
+  {k:'dopo',t:'Foto installazione completata',s:'Vista d\'insieme, collegamenti, scarico fumi',req:['Caldaia installata','Collegamenti idraulici e gas','Scarico fumi'],opt:['Locale pulito']},
+  {k:'firma',t:'Firme e chiusura',s:'Firma del cliente e del tecnico',req:[],opt:[]}
 ];
+STEPS.forEach(s=>{s.min=s.req.length;s.lab=s.req.length||s.opt.length?[...s.req,...s.opt,'Altro']:null});
 const CHECK=['Prova di tenuta impianto gas eseguita con esito positivo','Analisi di combustione eseguita e scontrino allegato','Lavaggio impianto e trattamento acqua (UNI 8065)','Filtro defangatore installato','Scarico condensa collegato (neutralizzatore se previsto)','Verifica tiraggio / tenuta sistema fumi','Pressione impianto verificata','Libretto di impianto compilato/aggiornato','Spiegato al cliente l\'uso della caldaia'];
+const CK={tenuta:'Prova di tenuta dell\'impianto gas con esito positivo',fumi:'Analisi di combustione eseguita e scontrino allegato',lavaggio:'Lavaggio impianto e trattamento acqua (UNI 8065)',defang:'Filtro defangatore installato',condensa:'Scarico condensa collegato (neutralizzatore se previsto)',tiraggio:'Verifica tiraggio e tenuta del sistema di scarico fumi',aerazione:'Aerazione e ventilazione del locale verificate (apparecchi tipo B)',press:'Pressione dell\'impianto verificata',libretto:'Libretto di impianto compilato/aggiornato',rcee:'Rapporto di controllo di efficienza energetica compilato',spiega:'Spiegato al cliente l\'uso della caldaia',
+  gpl_loc:'Locale non interrato e senza aperture a filo pavimento verso locali sottostanti',gpl_kit:'Caldaia predisposta/convertita a GPL (kit e ugelli verificati)',
+  pdc_ele:'Alimentazione elettrica e protezioni dell\'unità esterna verificate',pdc_prova:'Prova di funzionamento in pompa di calore e in caldaia',pdc_logica:'Logica di commutazione ibrida impostata',pdc_fgas:'Circuito frigorifero verificato (F-gas registrato se aperto)',
+  bio_canna:'Canna fumaria verificata e placca camino applicata',bio_aria:'Presa d\'aria comburente adeguata',bio_sic:'Dispositivi di sicurezza verificati (valvola di scarico termico, vaso)',bio_anti:'Valvola anticondensa / ricircolo installata',bio_prova:'Prova di accensione e spegnimento eseguita'};
+const CK_OPT=['aerazione','pdc_fgas','bio_anti'];
+const CKT={cond_metano:['tenuta','fumi','tiraggio','condensa','aerazione','lavaggio','defang','press','libretto','rcee','spiega'],
+  cond_gpl:['gpl_loc','gpl_kit','tenuta','fumi','tiraggio','condensa','aerazione','lavaggio','defang','press','libretto','rcee','spiega'],
+  ibrido:['tenuta','fumi','tiraggio','condensa','pdc_ele','pdc_prova','pdc_logica','pdc_fgas','lavaggio','defang','press','libretto','rcee','spiega'],
+  biomassa:['bio_canna','bio_aria','bio_sic','bio_anti','bio_prova','lavaggio','press','libretto','rcee','spiega']};
+const VAL_GAS=[['co','CO corretto (ppm)',1],['rend','Rendimento di combustione %'],['o2','O₂ %'],['tfumi','Temperatura fumi °C'],['press','Pressione impianto (bar)']];
+const VAL_BIO=[['tir','Tiraggio (Pa)',1],['tfumi','Temperatura fumi °C'],['press','Pressione impianto (bar)']];
+const ckList=p=>CKT[p.tipo]||CKT.cond_metano;
+const valList=p=>p.tipo==='biomassa'?VAL_BIO:VAL_GAS;
+const ckDone=p=>{const d=p.dati||{};if(d.chk2)return d.chk2;return (d.chk||[]).map(j=>['tenuta','fumi','lavaggio','defang','condensa','tiraggio','press','libretto','spiega'][j]).filter(Boolean)};
+const ckMiss=p=>{const ok=new Set(ckDone(p));return ckList(p).filter(k=>!CK_OPT.includes(k)&&!ok.has(k))};
+const valMiss=p=>valList(p).filter(v=>v[2]&&!(p.dati||{})[v[0]]);
+const slotsMiss=(p,st)=>{const have=new Set(fotoStep(p,st.k).map(f=>f.label));return st.req.filter(l=>!have.has(l))};
 const GG=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 
@@ -474,18 +506,18 @@ const fotoStep=(p,k)=>(S.foto[p.id]||[]).filter(f=>f.step===k);
 function stepOk(p,i){
   const st=STEPS[i],d=p.dati||{};
   if(st.k==='smontaggio'&&d.noRitiro)return true;
-  if(fotoStep(p,st.k).length<st.min)return false;
+  if(slotsMiss(p,st).length)return false;
   if(st.k==='smontaggio')return !!(d.v_marca&&d.v_matr&&d.v_peso);
   if(st.k==='installazione')return !!(d.n_marca&&d.n_modello&&d.n_matr&&d.n_kw);
-  if(st.k==='collaudo')return (d.chk||[]).length>=CHECK.length-2&&!!d.co;
-  if(st.k==='firma')return !!p.firma;
+  if(st.k==='collaudo')return !ckMiss(p).length&&!valMiss(p).length;
+  if(st.k==='firma')return !!p.firma&&!!p.firmaTec;
   return true;
 }
-function mancanti(p,i){const st=STEPS[i],d=p.dati||{},m=[];const nf=fotoStep(p,st.k).length;if(nf<st.min)m.push('mancano '+(st.min-nf)+' foto');
+function mancanti(p,i){const st=STEPS[i],d=p.dati||{},m=[];const sm=slotsMiss(p,st);if(sm.length)m.push('foto '+sm.join(', ').toLowerCase());
   if(st.k==='smontaggio'&&!d.noRitiro){if(!d.v_marca)m.push('marca');if(!d.v_matr)m.push('matricola');if(!d.v_peso)m.push('peso')}
   if(st.k==='installazione'){['n_marca','n_modello','n_matr','n_kw'].forEach((f,j)=>{if(!d[f])m.push(['marca','modello','matricola','potenza'][j])})}
-  if(st.k==='collaudo'){if((d.chk||[]).length<CHECK.length-2)m.push('controlli');if(!d.co)m.push('valore CO')}
-  if(st.k==='firma'&&!p.firma)m.push('firma cliente');return m.length?'Manca: '+m.join(', '):''}
+  if(st.k==='collaudo'){const c=ckMiss(p).length;if(c)m.push(c+(c===1?' controllo':' controlli'));valMiss(p).forEach(v=>m.push(v[1].replace(/ \(.*\)| %/,'')))}
+  if(st.k==='firma'){if(!p.firma)m.push('firma cliente');if(!p.firmaTec)m.push('firma tecnico')}return m.length?'Manca: '+m.join(', '):''}
 const curStep=p=>{const d=p.done||[];for(let i=0;i<STEPS.length;i++)if(!d.includes(STEPS[i].k))return i;return STEPS.length};
 const stato=p=>{if(p.statoM==='annullata')return 'annullata';const c=curStep(p);if(c>=STEPS.length)return 'completata';if(p.statoM)return p.statoM;return (p.done||[]).length?'in_corso':'da_fare'};
 const STL={da_fare:'Da fare',in_corso:'In corso',attesa_materiale:'In attesa materiale',sospesa:'Sospesa',riprogrammare:'Da riprogrammare',completata:'Completata',annullata:'Annullata'};
@@ -765,13 +797,14 @@ function stepHtml(p,st,i,c){
     if(st.k==='smontaggio')body+=`<div class="chk"><label><input type="checkbox" data-f="noRitiro" ${d.noRitiro?'checked':''}> Nessuna caldaia da ritirare (nuovo impianto)</label></div>
       ${d.noRitiro?'':`<div class="grid">${F('v_marca','Marca *',d.v_marca)}${F('v_modello','Modello',d.v_modello)}${F('v_matr','Matricola *',d.v_matr)}${F('v_anno','Anno',d.v_anno,'number')}${F('v_peso','Peso stimato kg *',d.v_peso,'number','min="0" step="0.5"')}${F('v_alim','Alimentazione',d.v_alim||'Metano')}</div>`}`;
     if(st.k==='installazione')body+=`<div class="grid">${F('n_marca','Marca *',d.n_marca)}${F('n_modello','Modello *',d.n_modello)}${F('n_matr','Matricola *',d.n_matr)}${F('n_kw','Potenza / portata termica kW *',d.n_kw,'number','min="0" step="0.1"')}${SEL('n_scarico','Tipo apparecchio / scarico',['Tipo C (camera stagna)','Tipo B (camera aperta)'],d.n_scarico)}${SEL('n_pos','Posizione',['Interno','Esterno','Incasso','Locale tecnico dedicato'],d.n_pos)}${F('n_cat','Codice catasto impianti (CIT)',d.n_cat)}</div>`;
-    if(st.k==='collaudo')body+=`<div class="chk">${CHECK.map((x,j)=>`<label><input type="checkbox" data-chk="${j}" ${(d.chk||[]).includes(j)?'checked':''}> ${esc(x)}</label>`).join('')}</div>
-      <div class="grid">${F('co','CO corretto (ppm) *',d.co,'number')}${F('rend','Rendimento di combustione %',d.rend,'number','step="0.1"')}${F('press','Pressione impianto (bar)',d.press,'number','step="0.1"')}${F('note','Note tecnico',d.note)}</div>`;
-    if(st.k==='firma')body+=`<p class="hint" style="margin-bottom:8px">Firma di ${esc(p.cliente)} per presa visione e accettazione dei lavori.</p>
-      ${p.firma?`<img src="${esc(p.firma)}" alt="Firma cliente" style="max-width:100%;height:120px;background:#fff;border-radius:8px;border:1px solid var(--line)"><div class="actions"><button id="sig_reset">Rifai firma</button></div>`:`<canvas class="sig" id="sig"></canvas><div class="actions"><button id="sig_clear">Cancella</button><button class="pri" id="sig_ok">Conferma firma</button></div>`}`;
-    if(st.lab)body+=`<div class="ph">${fs.map(f=>`<figure><img src="${esc(f.data)}" alt="${esc(f.label)}"><figcaption>${esc(f.label)}</figcaption><button data-del="${esc(f.id)}" aria-label="Elimina foto">✕</button></figure>`).join('')}</div>
-      <div class="up"><select id="lab_${st.k}" aria-label="Tipo di foto">${st.lab.map(l=>`<option>${esc(l)}</option>`).join('')}</select><label class="btn">${ic('cam')}Aggiungi foto<input type="file" accept="image/*" capture="environment" multiple hidden data-up="${st.k}"></label></div>
-      <p class="hint">${st.min?`Minimo ${st.min} foto · caricate ${fs.length}`:'Foto facoltative'}</p>`;
+    if(st.k==='collaudo'){const dn=new Set(ckDone(p));body+=`<div class="actions" style="margin:0 0 8px;align-items:center"><span class="hint" style="margin:0;flex:1">Controlli per <b>${esc(tipoOf(p).nome.toLowerCase())}</b> · ${ckList(p).filter(k=>dn.has(k)).length} di ${ckList(p).length}</span><button class="sm" data-ckall="1">${ic('check')}Segna tutti</button></div><div class="chk ckl">${ckList(p).map(k=>`<label class="${dn.has(k)?'on':''}"><input type="checkbox" data-ck="${k}" ${dn.has(k)?'checked':''}> <span>${esc(CK[k])}${CK_OPT.includes(k)?' <em class="hint">(se applicabile)</em>':''}</span></label>`).join('')}</div>
+      <div class="grid">${valList(p).map(([k,l,r])=>F(k,l+(r?' *':''),d[k],'number','step="0.1" inputmode="decimal"')).join('')}${F('note','Note tecnico',d.note)}</div>`}
+    if(st.k==='firma'){const pad=(key,who,txt)=>`<div class="sigbox"><h4>${who}</h4><p class="hint" style="margin:0 0 8px">${txt}</p>${p[key]?`<img src="${esc(p[key])}" alt="${who}" class="sigimg"><div class="actions"><button data-sigreset="${key}">Rifai firma</button></div>`:`<canvas class="sig" data-sig="${key}"></canvas><div class="actions"><button data-sigclear="${key}">Cancella</button><button class="pri" data-sigok="${key}">Conferma firma</button></div>`}</div>`;
+      body+=`<div class="sigs">${pad('firma','Firma del cliente','Il cliente '+esc(p.cliente)+' firma per accettazione dei lavori e ricevuta dei documenti.')}${pad('firmaTec','Firma del tecnico',esc(tecOf(p).nome)+' firma per l\'esecuzione dei lavori e il trasporto della caldaia ritirata.')}</div>`}
+    if(st.lab){const slot=(l,req)=>{const f=fs.find(x=>x.label===l);return f?`<figure class="slot ok"><img src="${esc(f.data)}" alt="${esc(l)}"><figcaption>${ic('check')} ${esc(l)}</figcaption><button data-del="${esc(f.id)}" aria-label="Elimina foto ${esc(l)}">✕</button></figure>`:`<label class="slot ${req?'req':''}">${ic('cam')}<b>${esc(l)}</b><span>${req?'Obbligatoria':'Facoltativa'}</span><input type="file" accept="image/*" capture="environment" hidden data-slot="${esc(l)}" data-up="${st.k}"></label>`};
+      const altre=fs.filter(f=>!st.req.includes(f.label)&&!st.opt.includes(f.label));
+      body+=`<div class="slots">${st.req.map(l=>slot(l,1)).join('')}${st.opt.map(l=>slot(l,0)).join('')}${altre.map(f=>`<figure class="slot ok"><img src="${esc(f.data)}" alt="${esc(f.label)}"><figcaption>${esc(f.label)}</figcaption><button data-del="${esc(f.id)}" aria-label="Elimina foto">✕</button></figure>`).join('')}<label class="slot add">${ic('plus')}<b>Altra foto</b><span>Anche più di una</span><input type="file" accept="image/*" capture="environment" multiple hidden data-slot="Altro" data-up="${st.k}"></label></div>
+      ${st.req.length?`<p class="hint">${st.req.length-slotsMiss(p,st).length} di ${st.req.length} foto obbligatorie</p>`:''}`}
     const ok=stepOk(p,i);
     body+=`${sk?`<p class="hint" style="color:var(--ink)">${ic('alert')} Completato senza tutti i requisiti: ${esc(sk)}</p>`:''}<div class="actions">${done?`<button data-undo="${st.k}">Riapri step</button>`:`<button class="pri" data-done="${i}" ${ok?'':'disabled'}>${ic('check')}Completa step</button>${ok?'':`<button data-skip="${i}">Completa comunque</button><span class="hint" style="align-self:center">${esc(mancanti(p,i))}</span>`}`}</div>`;
   }
@@ -783,27 +816,28 @@ function bindSteps(p){
   let tm;
   app.querySelectorAll('.step input:not([type=file]):not([type=checkbox]),.step select:not([id^=lab_])').forEach(el=>el.addEventListener('change',()=>{p.dati[el.id]=el.value;clearTimeout(tm);tm=setTimeout(()=>savePratica(p).then(refresh),150)}));
   app.querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{p.dati[el.dataset.f]=el.checked;savePratica(p).then(refresh)});
-  app.querySelectorAll('[data-chk]').forEach(el=>el.onchange=()=>{const j=+el.dataset.chk,a=new Set(p.dati.chk||[]);el.checked?a.add(j):a.delete(j);p.dati.chk=[...a];savePratica(p).then(refresh)});
-  app.querySelectorAll('[data-up]').forEach(el=>el.onchange=async()=>{const k=el.dataset.up,lab=$('#lab_'+k).value;toast('Caricamento foto…');for(const file of el.files){try{await saveFoto({id:uid(),pid:p.id,step:k,label:lab,data:await shrink(file),ts:Date.now()})}catch(e){toast('Foto non leggibile')}}refresh()});
+  app.querySelectorAll('[data-ck]').forEach(el=>el.onchange=()=>{const a=new Set(ckDone(p));el.checked?a.add(el.dataset.ck):a.delete(el.dataset.ck);p.dati.chk2=[...a];el.closest('label').classList.toggle('on',el.checked);clearTimeout(tm);tm=setTimeout(()=>savePratica(p).then(refresh),400)});
+  app.querySelectorAll('[data-ckall]').forEach(b=>b.onclick=()=>{p.dati.chk2=[...ckList(p)];savePratica(p).then(refresh)});
+  app.querySelectorAll('[data-up]').forEach(el=>el.onchange=async()=>{const k=el.dataset.up,lab=el.dataset.slot||'Altro';toast('Caricamento foto…');for(const file of el.files){try{await saveFoto({id:uid(),pid:p.id,step:k,label:lab,data:await shrink(file),ts:Date.now()})}catch(e){toast('Foto non leggibile')}}refresh()});
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const f=(S.foto[p.id]||[]).find(x=>x.id===b.dataset.del);if(f){await delFoto(f);refresh()}});
   const complete=async(k,nota)=>{p.done=[...new Set([...(p.done||[]),k])];if(nota)p.skip=Object.assign({},p.skip,{[k]:nota});
     if(k==='smontaggio'&&!p.dati.noRitiro&&!p.ddtNum){const c=cfg();p.ddtNum=c.ddtNext+'/'+new Date().getFullYear();p.ddtData=oggi();await saveCfg(Object.assign(c,{ddtNext:c.ddtNext+1}))}
     if(k==='installazione'){p.dati.n_scarico=p.dati.n_scarico||'Tipo C (camera stagna)';p.dati.n_pos=p.dati.n_pos||'Interno'}
     if(curStep(p)>=STEPS.length&&!p.chiusa){p.chiusa=oggi();if(p.clienteId)sysMsg(p.clienteId,'Intervento del '+fmtD(p.data)+' completato da '+tecOf(p).nome+'. Documenti pronti.')}
-    await savePratica(p);toast('Step completato');refresh()};
+    await savePratica(p);toast('Step completato');const nx=STEPS.find(s=>!(p.done||[]).includes(s.k));vPratica().then(()=>{if(nx){const e=$('#tabc').querySelector(`details[data-k="${nx.k}"]`);if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}}})};
   app.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>complete(STEPS[+b.dataset.done].k));
   app.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{const k=STEPS[+b.dataset.skip].k,box=b.parentElement;box.innerHTML=`<input id="skN" placeholder="Perché manca qualcosa? (es. cliente non ha voluto foto)" style="flex:1 1 260px"><button class="pri" id="skOk">Conferma</button><button id="skX">Annulla</button>`;$('#skN').focus();
     $('#skX').onclick=refresh;$('#skOk').onclick=()=>{const n=$('#skN').value.trim();if(!n)return toast('Scrivi il motivo');complete(k,n)}});
   app.querySelectorAll('[data-undo]').forEach(b=>b.onclick=async()=>{const k=b.dataset.undo;p.done=(p.done||[]).filter(x=>x!==k);if(p.skip)delete p.skip[k];p.chiusa=curStep(p)>=STEPS.length?p.chiusa:null;await savePratica(p);refresh()});
-  const cv=$('#sig');
-  if(cv){const r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;const x=cv.getContext('2d');x.lineWidth=4;x.lineCap='round';x.strokeStyle='#101418';let dr=false,used=false;
-    const pt=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*2,(e.clientY-b.top)*2]};
-    cv.onpointerdown=e=>{dr=true;used=true;cv.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};
-    cv.onpointermove=e=>{if(dr){x.lineTo(...pt(e));x.stroke()}};cv.onpointerup=()=>dr=false;
-    $('#sig_clear').onclick=()=>{x.clearRect(0,0,cv.width,cv.height);used=false};
-    $('#sig_ok').onclick=async()=>{if(!used)return toast('Manca la firma');p.firma=cv.toDataURL('image/png');await savePratica(p);refresh()}}
-  const rs=$('#sig_reset');if(rs)rs.onclick=async()=>{p.firma=null;p.done=(p.done||[]).filter(k=>k!=='firma');await savePratica(p);refresh()};
+  app.querySelectorAll('canvas[data-sig]').forEach(cv=>{const key=cv.dataset.sig,pd=sigPad(cv);
+    app.querySelector(`[data-sigclear="${key}"]`).onclick=pd.clear;
+    app.querySelector(`[data-sigok="${key}"]`).onclick=async()=>{if(pd.empty())return toast('Manca la firma');p[key]=pd.data();await savePratica(p);refresh()}});
+  app.querySelectorAll('[data-sigreset]').forEach(b=>b.onclick=async()=>{p[b.dataset.sigreset]=null;p.done=(p.done||[]).filter(k=>k!=='firma');await savePratica(p);refresh()});
 }
+function sigPad(cv){const r=cv.getBoundingClientRect();cv.width=Math.max(10,r.width)*2;cv.height=Math.max(10,r.height)*2;const x=cv.getContext('2d');x.lineWidth=4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#101418';let dr=false,used=false;
+  const pt=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*2,(e.clientY-b.top)*2]};
+  cv.onpointerdown=e=>{dr=true;used=true;try{cv.setPointerCapture(e.pointerId)}catch(er){}x.beginPath();x.moveTo(...pt(e))};cv.onpointermove=e=>{if(dr){x.lineTo(...pt(e));x.stroke()}};cv.onpointerup=cv.onpointercancel=()=>dr=false;
+  return{clear:()=>{x.clearRect(0,0,cv.width,cv.height);used=false},empty:()=>!used,data:()=>cv.toDataURL('image/png')}}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1100,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.62))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 
 /* ===== Clienti ===== */
@@ -1277,6 +1311,8 @@ function vDocumenti(){
 function vImp(){
   const c=cfg();
   $('#app').innerHTML=`<form id="fi">
+  <fieldset><legend>Firme per la Di.Co</legend><p class="hint" style="margin:0 0 10px">Firmano una volta sola: la firma viene stampata su ogni Di.Co. Le firme fatte a dito non sono una firma digitale qualificata.</p><div class="sigs">
+   ${[['firmaRT','Responsabile tecnico'],['firmaTit','Titolare / legale rappresentante']].map(([k,l])=>`<div class="sigbox"><h4>${l}</h4>${c[k]?`<img src="${esc(c[k])}" alt="Firma ${l}" class="sigimg"><div class="actions"><button type="button" data-cfsigdel="${k}">Rifai firma</button></div>`:`<canvas class="sig" data-cfsig="${k}"></canvas><div class="actions"><button type="button" data-cfsigclear="${k}">Cancella</button><button type="button" class="pri" data-cfsigok="${k}">Salva firma</button></div>`}</div>`).join('')}</div></fieldset>
   <fieldset><legend>Impresa installatrice (intestazione Di.Co e DDT)</legend><div class="grid">
    ${F('rs','Ragione sociale',c.rs)}${F('ind','Sede (indirizzo completo)',c.ind)}${F('piva','P.IVA',c.piva)}${F('tel2','Telefono / email',c.tel)}
    ${F('cciaa','Iscrizione CCIAA / REA',c.cciaa)}${F('rt','Responsabile tecnico',c.rt)}
@@ -1291,6 +1327,8 @@ function vImp(){
    <p class="hint" style="margin:14px 0 8px">Compenso per installazione che ogni committente vi riconosce, per tipo di caldaia. Viene proposto in automatico nella scheda Economia della pratica.</p>
    <div class="scroll"><table><thead><tr><th>Committente</th>${Object.values(TIPI).map(t=>`<th>${esc(t.nome)}</th>`).join('')}</tr></thead><tbody>${COMMITTENTI.map((cm,i)=>`<tr><td><b>${esc(cm)}</b></td>${Object.keys(TIPI).map(k=>`<td><input type="number" step="1" min="0" data-li="${i}|${k}" value="${esc(c.listino?.[cm]?.[k]??'')}" aria-label="${esc(cm)} ${esc(TIPI[k].nome)}" style="min-width:90px"></td>`).join('')}</tr>`).join('')}</tbody></table></div></fieldset>
   <div class="actions"><button class="pri" type="submit">Salva impostazioni</button></div></form>`;
+  $('#app').querySelectorAll('canvas[data-cfsig]').forEach(cv=>{const k=cv.dataset.cfsig,pd=sigPad(cv);$(`[data-cfsigclear="${k}"]`).onclick=pd.clear;$(`[data-cfsigok="${k}"]`).onclick=async()=>{if(pd.empty())return toast('Manca la firma');await saveCfg(Object.assign(cfg(),{[k]:pd.data()}));toast('Firma salvata');vImp()}});
+  $('#app').querySelectorAll('[data-cfsigdel]').forEach(b=>b.onclick=async()=>{const o=cfg();delete o[b.dataset.cfsigdel];await saveCfg(o);vImp()});
   $('#fi').onsubmit=async e=>{e.preventDefault();const o={};o.costoOra=+$('#costoOra').value||0;o.kmCosto=+$('#kmCosto').value||0;o.listino={};document.querySelectorAll('[data-li]').forEach(el=>{if(el.value==='')return;const [i,k]=el.dataset.li.split('|');(o.listino[COMMITTENTI[+i]]||={})[k]=+el.value});['rs','ind','piva','cciaa','rt','sm_nome','sm_ind','sm_aut','cer','raggr','mag_ind','tr_nome','tr_piva','tr_albo'].forEach(k=>o[k]=$('#'+k).value.trim());o.confNext=Math.max(1,parseInt($('#confNext').value)||1);o.tel=$('#tel2').value.trim();o.ddtNext=Math.max(1,parseInt($('#ddtNext').value)||1);await saveCfg(Object.assign(cfg(),o));toast('Impostazioni salvate')};
 }
 
@@ -1332,8 +1370,8 @@ function pdfDico(p){
   t.norme.forEach(n=>o.p('    – '+n,9));
   o.p('[X] installato componenti e materiali costruiti a regola d\'arte e adatti al luogo di installazione (artt. 5 e 6);');
   o.p('[X] controllato l\'impianto ai fini della sicurezza e della funzionalità con esito positivo, avendo eseguito le verifiche richieste dalle norme e dalle disposizioni di legge:');
-  [...(d.chk||[])].sort((a,b)=>a-b).forEach(j=>o.p('    – '+CHECK[j],9));
-  o.p('    – Analisi di combustione: CO corretto '+(d.co||'—')+' ppm, rendimento '+(d.rend||'—')+' %; pressione impianto '+(d.press||'—')+' bar',9);
+  {const dn=new Set(ckDone(p));ckList(p).filter(k=>dn.has(k)).forEach(k=>o.p('    – '+CK[k],9))}
+  o.p('    – Valori misurati: '+valList(p).filter(([k])=>d[k]).map(([k,l])=>l.replace(/ \(.*\)| %| °C/,'')+' '+d[k]+(l.match(/\((.*)\)/)?' '+l.match(/\((.*)\)/)[1]:l.includes('%')?' %':l.includes('°C')?' °C':'')).join('; '),9);
   if(t.extra)o.p('Nota: '+t.extra,9);
   o.box('Allegati obbligatori');
   [prog?'Progetto ai sensi degli artt. 5 e 7':'Schema di impianto realizzato (art. 5 c. 1)','Relazione con tipologie dei materiali utilizzati','Copia del certificato di riconoscimento dei requisiti tecnico-professionali (visura camerale)','Riferimento a dichiarazioni di conformità precedenti o parziali, se esistenti','Libretto di impianto per la climatizzazione aggiornato','Rapporto di controllo di efficienza energetica',...(t.fgas?['Certificazioni F-gas impresa e tecnico (se pertinenti)']:[])].forEach(a=>o.p('[ ] '+a,9));
@@ -1341,11 +1379,10 @@ function pdfDico(p){
   t.materiali.forEach(m=>o.p('– '+m,9));
   o.p('– Generatore: '+[d.n_marca,d.n_modello,'matr. '+(d.n_matr||'')].join(' '),9);
   o.p('Declina ogni responsabilità per sinistri a persone o cose derivanti da manomissione dell\'impianto da parte di terzi ovvero da carenze di manutenzione o riparazione.',8.5);
-  o.need(40);o.y+=4;const yy=o.y;
-  o.doc.setFont('helvetica','normal');o.doc.setFontSize(9.5);o.doc.text('Data '+fmtD(p.chiusa||oggi()),14,yy);
-  o.doc.text('Il responsabile tecnico',80,yy);o.doc.line(80,yy+16,135,yy+16);
-  o.doc.text('Il dichiarante (titolare/legale rappr.)',142,yy);o.doc.line(142,yy+16,196,yy+16);
-  o.y=yy+24;o.p('Avvertenze per il committente: responsabilità del committente o del proprietario (art. 8 D.M. 37/2008). Copia della presente va conservata con il libretto di impianto.',8);
+  o.need(44);o.y+=4;o.doc.setFont('helvetica','normal');o.doc.setFontSize(9.5);o.doc.text('Data '+fmtD(p.chiusa||oggi()),14,o.y);o.y+=6;const yy=o.y;
+  const sg=(img,x0,lab)=>{o.doc.setFontSize(8.5);o.doc.text(lab,x0,yy);if(img){try{o.doc.addImage(img,'PNG',x0,yy+2,50,15)}catch(e){}}o.doc.line(x0,yy+18,x0+52,yy+18)};
+  sg(p.firma,14,'Il committente (per ricevuta)');sg(c.firmaRT,77,'Il responsabile tecnico');sg(c.firmaTit,140,'Il dichiarante (titolare/legale rappr.)');
+  o.y=yy+26;o.p('Avvertenze per il committente: responsabilità del committente o del proprietario (art. 8 D.M. 37/2008). Copia della presente va conservata con il libretto di impianto.',8);
   o.p('Bozza generata dal gestionale: verificare i contenuti con il responsabile tecnico prima della firma.',7.5);
   save(o.doc,'DiCo '+clean(p.cliente)+' '+(p.chiusa||oggi())+'.pdf');
 }
@@ -1365,6 +1402,7 @@ function pdfDdt(p){
   o.need(34);o.y+=8;const yy=o.y;o.doc.setFontSize(9.5);
   o.doc.text('Firma detentore (cliente)',14,yy);o.doc.text('Firma trasportatore',80,yy);o.doc.text('Firma destinatario',146,yy);
   if(p.firma){try{o.doc.addImage(p.firma,'PNG',14,yy+2,45,15)}catch(e){}}
+  if(p.firmaTec){try{o.doc.addImage(p.firmaTec,'PNG',80,yy+2,45,15)}catch(e){}}
   [14,80,146].forEach(x=>o.doc.line(x,yy+18,x+50,yy+18));o.y=yy+26;
   o.p('Documento da conservare e annotare nello schedario di carico/scarico RAEE. Verificare con il centro di raccolta codice EER e raggruppamento.',7.5);
   save(o.doc,'DDT RAEE '+String(p.ddtNum).replace('/','-')+' '+clean(p.cliente)+'.pdf');
