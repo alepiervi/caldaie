@@ -42,6 +42,7 @@ In alternativa il frontend gira da solo (`cd frontend && yarn && yarn start`, po
 | `UPLOAD_DIR` | `backend/uploads` | cartella dei file caricati (foto, PDF, audio) |
 | `SERVE_FRONTEND` | `0` | `1` per servire anche `frontend/public` |
 | `CORS_ORIGINS` | tutti | elenco separato da virgole |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | — | facoltative: invio email dei documenti con allegato (porta 465 = SSL, altrimenti STARTTLS; `SMTP_TLS=0` per disattivarlo) |
 
 ## Accesso e utenti
 

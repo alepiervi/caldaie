@@ -164,7 +164,7 @@ canvas.sig{width:100%;height:180px;border:2px dashed var(--line);border-radius:1
 .sw button[aria-pressed=true]{border-color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;z-index:9}
 </style>
-<div class="top"><div class="tt"><h1 id="ttl">Dashboard</h1><p id="sub"></p></div><div class="gs" role="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" type="search" placeholder="Cerca clienti, pratiche, matricole, tecnici…" autocomplete="off" aria-label="Ricerca globale"><div id="gr" hidden></div></div><div id="topact" class="actions" style="margin:0"></div><button class="bellb" id="bellB" aria-label="Avvisi e promemoria" title="Avvisi e promemoria"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button></div>
+<div class="top"><div class="tt"><h1 id="ttl">Dashboard</h1><p id="sub"></p></div><div class="gs" role="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gq" type="search" placeholder="Cerca clienti, pratiche, matricole, tecnici…" autocomplete="off" aria-label="Ricerca globale"><div id="gr" hidden></div></div><div class="topr"><button class="bellb" id="bellB" aria-label="Avvisi e promemoria" title="Avvisi e promemoria"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button><div id="topact" class="actions" style="margin:0"></div></div></div>
 <nav id="subnav" class="subnav" hidden aria-label="Sottosezioni"></nav>
 <main id="app"></main>
 </div>
@@ -439,11 +439,23 @@ tr.lowst td{background:color-mix(in srgb,var(--bad) 7%,var(--card))}
 .up-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;background:var(--pri);color:#fff;font-weight:700;margin:0;cursor:pointer;font-size:15px}
 @media(max-width:600px){.subnav{padding:6px 12px 0}.bellp{top:auto;bottom:84px}}
 </style>
+<style>
+.sendd{position:fixed;inset:0;z-index:50;background:#0f172a8c;display:flex;align-items:center;justify-content:center;padding:16px}
+.sendb{background:var(--card);border-radius:20px;padding:18px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 60px -20px #0f172a}
+.sendb textarea{width:100%}
+.sendg{display:grid;gap:10px;margin-top:14px}
+.sendg button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;text-align:left;align-items:center;min-height:56px;padding:10px 14px;font-weight:700}
+.sendg button small{grid-column:2;font-weight:500;font-size:13px;opacity:.85}
+.sendg .wa{background:#16a34a;color:#fff;border-color:#16a34a}
+.topr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.docs>div button+button{margin-top:0}
+@media(max-width:600px){.sendd{align-items:flex-end;padding:0}.sendb{border-radius:20px 20px 0 0;max-height:92vh}}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
 /* ===== icone ===== */
-const IC={dash:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',user:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',clip:'<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>',img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',check:'<path d="M20 6L9 17l-5-5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 19h2M12 19h4"/>',euro:'<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',cli:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',chart:'<path d="M3 3v18h18"/><path d="M8 17V11M13 17V7M18 17v-4"/>',l:'<path d="M15 18l-6-6 6-6"/>',r:'<path d="M9 18l6-6-6-6"/>'};
+const IC={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',dash:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',user:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>',doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',clip:'<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',reply:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/>',img:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',check:'<path d="M20 6L9 17l-5-5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 19h2M12 19h4"/>',euro:'<path d="M18 7a7 7 0 1 0 0 10M4 10h10M4 14h10"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 0 1 0 4H21a1.7 1.7 0 0 0-1.6 2z"/>',plus:'<path d="M12 5v14M5 12h14"/>',cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',cli:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',chart:'<path d="M3 3v18h18"/><path d="M8 17V11M13 17V7M18 17v-4"/>',l:'<path d="M15 18l-6-6 6-6"/>',r:'<path d="M9 18l6-6-6-6"/>'};
 const ic=k=>`<svg class="i" viewBox="0 0 24 24">${IC[k]}</svg>`;
 
 /* ===== tipi caldaia → Di.Co ===== */
@@ -845,14 +857,14 @@ function tDoc(p){
   if(p.categoria&&p.categoria!=='installazione')return tDocR(p);
   const d=p.dati||{},okD=curStep(p)>=SP(p).length,okT=(p.done||[]).includes('smontaggio')&&!d.noRitiro,nf=(S.foto[p.id]||[]).length;
   $('#tabc').innerHTML=`<div class="docs">
-   <div class="${okD?'rdy':''}"><h3>Dichiarazione di conformità</h3><p>${okD?'Pronta: contenuti in base a '+esc(tipoOf(p).nome.toLowerCase())+' e dati di collaudo.':'Disponibile a intervento chiuso con la firma del cliente.'}</p><button class="y" data-pdf="dico" ${okD?'':'disabled'}>${ic('dl')}Scarica Di.Co</button></div>
-   <div class="${okT?'rdy':''}"><h3>DDT ritiro RAEE${p.ddtNum?' n. '+esc(p.ddtNum):''}</h3><p>${d.noRitiro?'Nessuna caldaia ritirata.':okT?'Pronto per il reso della caldaia smontata.':'Disponibile dopo lo step di smontaggio.'}</p><button class="y" data-pdf="ddt" ${okT?'':'disabled'}>${ic('dl')}Scarica DDT</button></div>
-   <div class="${nf?'rdy':''}"><h3>Rapporto fotografico</h3><p>${nf} foto, prima e dopo l'intervento.</p><button class="y" data-pdf="foto" ${nf?'':'disabled'}>${ic('dl')}Scarica rapporto</button></div></div>
+   <div class="${okD?'rdy':''}"><h3>Dichiarazione di conformità</h3><p>${okD?'Pronta: contenuti in base a '+esc(tipoOf(p).nome.toLowerCase())+' e dati di collaudo.':'Disponibile a intervento chiuso con la firma del cliente.'}</p><button class="y" data-pdf="dico" ${okD?'':'disabled'}>${ic('dl')}Scarica Di.Co</button>${sendB('dico',okD)}</div>
+   <div class="${okT?'rdy':''}"><h3>DDT ritiro RAEE${p.ddtNum?' n. '+esc(p.ddtNum):''}</h3><p>${d.noRitiro?'Nessuna caldaia ritirata.':okT?'Pronto per il reso della caldaia smontata.':'Disponibile dopo lo step di smontaggio.'}</p><button class="y" data-pdf="ddt" ${okT?'':'disabled'}>${ic('dl')}Scarica DDT</button>${sendB('ddt',okT)}</div>
+   <div class="${nf?'rdy':''}"><h3>Rapporto fotografico</h3><p>${nf} foto, prima e dopo l'intervento.</p><button class="y" data-pdf="foto" ${nf?'':'disabled'}>${ic('dl')}Scarica rapporto</button>${sendB('foto',nf)}</div></div>
   <div class="card" style="margin-top:16px"><h3>Chiusura amministrativa</h3><div class="chk">
    <label><input type="checkbox" data-fl="dicoOk" ${p.dicoOk?'checked':''} ${okD?'':'disabled'}> Di.Co firmata e consegnata al cliente${p.dicoOk?` <span class="hint">· ${esc(fmtD(p.dicoOk))}</span>`:''}</label>
    ${p.ddtNum?`<p style="margin:4px 0;display:flex;gap:8px;align-items:center">${ic('box')} ${p.conf&&S.conf[p.conf]?`Caldaia conferita al RAEE con DDT <b>${esc(S.conf[p.conf].num)}</b> del ${esc(fmtD(S.conf[p.conf].data))}`:`Caldaia nel ${can('magazzino')?'<button class="sm" data-v="magazzino">magazzino RAEE</button>':'magazzino RAEE'} dal ${esc(fmtD(p.ddtData))}, in attesa di conferimento`}</p>`:''}
    ${money()?(p.fattura&&S.fatt[p.fattura]?`<p style="margin:4px 0;display:flex;gap:8px;align-items:center">${ic('euro')} Fatturato con fattura <b>${esc(S.fatt[p.fattura].num)}</b> del ${esc(fmtD(S.fatt[p.fattura].data))} · ${statoF(S.fatt[p.fattura])==='pagata'?'incassata':'da incassare'}</p>`:`<p style="margin:4px 0;display:flex;gap:8px;align-items:center">${ic('euro')} Non ancora fatturato ${okD?'<button class="sm" data-v="fatture">Vai a Fatture</button>':''}</p>`):''}
-  </div><p class="hint">Quello che non è spuntato compare nelle scadenze della Dashboard.</p></div>`;
+  </div><p class="hint">Quello che non è spuntato compare nelle scadenze della Dashboard.</p></div>${invHtml(p.invii)}`;
   $('#tabc').querySelectorAll('[data-fl]').forEach(c=>c.onchange=async()=>{p[c.dataset.fl]=c.checked?oggi():null;await savePratica(p);tDoc(p)})}
 function tFoto(p){
   const a=S.foto[p.id]||[];
@@ -1130,6 +1142,49 @@ function bellPanel(){let pn=$('#bellP');if(pn){pn.remove();return}pn=document.cr
 const notified=new Set();
 function tickProm(){const now=Date.now();PROM.items.filter(x=>!x.fatto&&x.ts<=now&&!notified.has(x.id)).forEach(x=>{notified.add(x.id);toast('Promemoria: '+x.t);try{if('Notification' in window&&Notification.permission==='granted')new Notification('Promemoria',{body:x.t})}catch(e){}});bell()}
 
+/* ===== Invio documenti ===== */
+const DOCN={dico:'Dichiarazione di conformità',ddt:'DDT di ritiro RAEE',foto:'Rapporto fotografico',rapp:'Rapporto di intervento',prev:'Preventivo'};
+let SENDING=null;
+const commMail=n=>(cfg().commMail||{})[n]||'';
+const telWa=t=>{let s=String(t||'').replace(/[^\d+]/g,'');if(!s)return '';if(s.startsWith('+'))return s.slice(1);if(s.startsWith('00'))return s.slice(2);return '39'+s};
+function invia(kind,p,x){SENDING={kind,p,x};const f={dico:pdfDico,ddt:pdfDdt,foto:pdfFoto,rapp:pdfRapp}[kind];try{kind==='prev'?pdfPrev(x):f(p)}catch(e){SENDING=null;throw e}}
+async function logInvio(s,canale,a){const r={doc:s.kind,canale,a,ts:Date.now(),da:S.me?.nome||''};
+  if(s.kind==='prev'&&s.x){(s.x.invii||(s.x.invii=[])).push(r);if(s.x.stato==='bozza')s.x.stato='inviato';await put('preventivi/'+s.x.id,s.x)}
+  else if(s.p){(s.p.invii||(s.p.invii=[])).push(r);await savePratica(s.p)}
+  if(S.view==='pratica'||S.view==='prev')render()}
+function sendSheet(blob,name,s){
+  const p=s.p||{},k=s.x?S.clienti[s.x.clienteId]||{}:S.clienti[p.clienteId]||{},c=cfg();
+  const cli={n:k.nome||p.cliente||'',tel:k.tel||p.tel||'',email:k.email||''},cm=p.committente||'';
+  const rs=c.rs||'',titolo=DOCN[s.kind];
+  const txt=(to)=>to==='comm'?`Buongiorno, vi inviamo in allegato il documento "${titolo}" relativo all'intervento presso ${cli.n}${p.comune?', '+p.comune:''}${p.ordine?' (ordine '+p.ordine+')':''}.\nCordiali saluti\n${rs}`:`Gentile ${cli.n}, le inviamo ${s.kind==='prev'?'il preventivo richiesto':'il documento "'+titolo+'" del suo impianto'}${p.data?' (intervento del '+fmtD(p.data)+')':''}.\nPer qualsiasi domanda può rispondere a questo messaggio.\n${rs}${c.tel?' · '+c.tel:''}`;
+  let d=$('#sendD');if(d)d.remove();d=document.createElement('div');d.id='sendD';d.className='sendd';document.body.append(d);
+  const file=new File([blob],name,{type:'application/pdf'}),canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  let to='cli';
+  const draw=()=>{const em=to==='cli'?cli.email:to==='comm'?commMail(cm):'',tel=to==='cli'?cli.tel:'';
+    d.innerHTML=`<div class="sendb" role="dialog" aria-modal="true" aria-labelledby="sdT"><div class="bph"><b id="sdT">Invia: ${esc(titolo)}</b><button class="sm" id="sdX" aria-label="Chiudi">✕</button></div>
+     <p class="hint" style="margin:0 0 10px">${ic('doc')} ${esc(name)}</p>
+     <div class="seg" style="margin-bottom:12px"><button data-to="cli" aria-pressed="${to==='cli'}">Cliente</button>${cm&&s.kind!=='prev'?`<button data-to="comm" aria-pressed="${to==='comm'}">${esc(cm)}</button>`:''}<button data-to="altro" aria-pressed="${to==='altro'}">Altro</button></div>
+     <div class="grid">${F('sd_tel','Cellulare (WhatsApp)',tel,'tel')}${F('sd_mail','Email',em,'email')}</div>
+     ${to==='comm'&&!em?'<p class="hint">Email del committente non salvata: la puoi aggiungere in Impostazioni › Contatti committenti.</p>':''}
+     <label for="sd_txt">Messaggio</label><textarea id="sd_txt" rows="5">${esc(txt(to))}</textarea>
+     <div class="sendg">
+      ${canShare?`<button class="pri" id="sdSh">${ic('send')}Condividi il PDF<small>WhatsApp, email, Telegram… dal telefono</small></button>`:''}
+      <button class="wa" id="sdWa">${ic('chat')}WhatsApp<small>${canShare?'apre la chat con il testo':'scarica il PDF e apre la chat: allega il file'}</small></button>
+      <button id="sdMl">${ic('mail')}Email<small>${window.APP_MAIL_ON?'invia subito con il PDF allegato':'scarica il PDF e apre la tua email: allega il file'}</small></button>
+     </div></div>`;
+    d.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{to=b.dataset.to;draw()});
+    $('#sdX').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
+    const T=()=>$('#sd_txt').value,dest=()=>to==='cli'?cli.n:to==='comm'?cm:($('#sd_mail').value||$('#sd_tel').value);
+    const dlF=async()=>{if(dl){try{await dl.save({filename:name,data:blob})}catch(e){}}};
+    if(canShare)$('#sdSh').onclick=async()=>{try{await navigator.share({files:[file],title:titolo,text:T()});await logInvio(s,'condivisione',dest());d.remove();toast('Documento inviato')}catch(e){if(e.name!=='AbortError')toast('Condivisione non riuscita')}};
+    $('#sdWa').onclick=async()=>{const n=telWa($('#sd_tel').value);if(!canShare)await dlF();window.open('https://wa.me/'+n+'?text='+encodeURIComponent(T()),'_blank','noopener');await logInvio(s,'WhatsApp',dest()+(n?' · +'+n:''));d.remove()};
+    $('#sdMl').onclick=async()=>{const m=$('#sd_mail').value.trim();
+      if(window.APP_MAIL_ON){if(!/.+@.+\..+/.test(m))return toast('Scrivi un indirizzo email valido');const b=$('#sdMl');b.disabled=true;try{await window.APP_MAIL({to:m,subject:titolo+(p.cliente?' · '+p.cliente:''),body:T(),blob,name});await logInvio(s,'email',m);d.remove();toast('Email inviata a '+m)}catch(e){b.disabled=false;toast(e.message||'Email non inviata')}return}
+      await dlF();location.href='mailto:'+encodeURIComponent(m)+'?subject='+encodeURIComponent(titolo+(p.cliente?' · '+p.cliente:''))+'&body='+encodeURIComponent(T());await logInvio(s,'email',m||dest());d.remove()}};
+  draw()}
+const invHtml=a=>a&&a.length?`<div class="card" style="margin-top:16px"><h3>Invii <small>${a.length}</small></h3>${a.slice().reverse().map(r=>`<p style="margin:4px 0;display:flex;gap:8px;align-items:center">${ic('send')}<span><b>${esc(DOCN[r.doc]||r.doc)}</b> via ${esc(r.canale)} a ${esc(r.a||'—')} <span class="hint">· ${new Date(r.ts).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${r.da?' · '+esc(r.da):''}</span></span></p>`).join('')}</div>`:'';
+const sendB=(k,ok)=>`<button data-send="${k}" ${ok?'':'disabled'}>${ic('send')}Invia</button>`;
+
 /* ===== Impianti, manutenzioni, assistenza ===== */
 const addM=(s,m)=>{const d=pd(s);d.setMonth(d.getMonth()+(+m||12));return ymd(d)};
 const catBadge=p=>p.categoria&&p.categoria!=='installazione'?`<span class="cb ${p.categoria}">${esc(CATEG[p.categoria])}</span> `:'';
@@ -1176,8 +1231,8 @@ function vManut(){
   const gc=$('#guCli');if(gc)gc.onchange=()=>{const c=S.clienti[gc.value];if(c)go('nuova',{draft:{clienteId:c.id,cliente:c.nome,cf:c.cf,tel:c.tel,indirizzo:c.indirizzo,comune:c.comune,prov:c.prov,uso:c.uso,categoria:'guasto',committente:'Cliente diretto',durata:2,impId:(Object.values(S.imp).find(x=>x.clienteId===c.id)||{}).id}})};
 }
 function tDocR(p){const ok=curStep(p)>=SP(p).length,nf=(S.foto[p.id]||[]).length;
-  $('#tabc').innerHTML=`<div class="docs"><div class="${ok?'rdy':''}"><h3>Rapporto di ${p.categoria==='guasto'?'assistenza tecnica':'manutenzione'}</h3><p>${ok?'Pronto, con controlli, valori, ricambi e firme.':'Disponibile a intervento chiuso con le firme.'}</p><button class="y" data-pdf="rapp" ${ok?'':'disabled'}>${ic('dl')}Scarica rapporto</button></div>
-   <div class="${nf?'rdy':''}"><h3>Rapporto fotografico</h3><p>${nf} foto.</p><button class="y" data-pdf="foto" ${nf?'':'disabled'}>${ic('dl')}Scarica foto</button></div></div>
+  $('#tabc').innerHTML=`<div class="docs"><div class="${ok?'rdy':''}"><h3>Rapporto di ${p.categoria==='guasto'?'assistenza tecnica':'manutenzione'}</h3><p>${ok?'Pronto, con controlli, valori, ricambi e firme.':'Disponibile a intervento chiuso con le firme.'}</p><button class="y" data-pdf="rapp" ${ok?'':'disabled'}>${ic('dl')}Scarica rapporto</button>${sendB('rapp',ok)}</div>
+   <div class="${nf?'rdy':''}"><h3>Rapporto fotografico</h3><p>${nf} foto.</p><button class="y" data-pdf="foto" ${nf?'':'disabled'}>${ic('dl')}Scarica foto</button>${sendB('foto',nf)}</div></div>${invHtml(p.invii)}
    ${p.categoria==='guasto'&&ok&&p.dati?.g_esito&&p.dati.g_esito!=='risolto'?`<div class="card" style="margin-top:16px"><h3>Seguito</h3><p class="hint" style="margin:0 0 10px">${esc(ESITI_G[p.dati.g_esito])}.</p><div class="actions" style="margin:0">${p.seguito?`<span class="st completata">Gestito</span>`:`${p.dati.g_esito==='ricambio'?`<button class="pri" data-ritorno="${esc(p.id)}">${ic('cal')}Programma ritorno</button>`:`<button class="pri" data-v="preventivi">${ic('calc')}Fai un preventivo</button>`}<button data-seguito="${esc(p.id)}">Segna come gestito</button>`}</div></div>`:''}`;
   $('#tabc').querySelectorAll('[data-seguito]').forEach(b=>b.onclick=async()=>{p.seguito=oggi();await savePratica(p);tDocR(p)});
   $('#tabc').querySelectorAll('[data-ritorno]').forEach(b=>b.onclick=async()=>{p.seguito=oggi();await savePratica(p);go('nuova',{draft:{clienteId:p.clienteId,cliente:p.cliente,cf:p.cf,tel:p.tel,indirizzo:p.indirizzo,comune:p.comune,prov:p.prov,uso:p.uso,categoria:'guasto',committente:p.committente,impId:p.impId,tipo:p.tipo,tecnico:p.tecnico,durata:2,segnalazione:'Ritorno per sostituzione ricambio: '+(p.dati?.g_desc||'')}})});
@@ -1268,7 +1323,7 @@ function vPrev(){
    <div class="actions"><button class="sm" id="rwAdd">${ic('plus')}Voce libera</button>${cat.length?`<select id="rwCat" style="flex:1 1 260px" aria-label="Aggiungi dal catalogo"><option value="">Aggiungi dal catalogo…</option>${cat.map(k=>`<option value="${esc(k.id)}">${esc((k.marca?k.marca+' ':'')+k.modello)}${k.prezzo?' · '+eur(k.prezzo):''}</option>`).join('')}</select>`:''}</div>
    <div class="ptot"><span>Imponibile <b>${eur(t.imp)}</b></span><span>IVA <b>${eur(t.iva)}</b></span><span class="tt">Totale <b>${eur(t.tot)}</b></span></div></fieldset>
   <fieldset><legend>Note e condizioni</legend><textarea id="pv_note" rows="3" placeholder="Es. pagamento 50% all'accettazione, saldo a fine lavori. Esclusi lavori murari.">${esc(x.note||'')}</textarea></fieldset>
-  <div class="actions wzact"><button class="pri" id="pvSave">${ic('check')}Salva</button><button class="y" id="pvPdf">${ic('dl')}Scarica PDF</button>${x.stato==='accettato'&&!x.nuovo?(x.praticaId&&S.pratiche[x.praticaId]?`<button data-open="${esc(x.praticaId)}">Apri intervento</button>`:`<button id="pvPr">${ic('plus')}Crea intervento</button>`):''}</div>`;
+  <div class="actions wzact"><button class="pri" id="pvSave">${ic('check')}Salva</button><button class="y" id="pvPdf">${ic('dl')}Scarica PDF</button><button id="pvSend">${ic('send')}Invia al cliente</button>${x.stato==='accettato'&&!x.nuovo?(x.praticaId&&S.pratiche[x.praticaId]?`<button data-open="${esc(x.praticaId)}">Apri intervento</button>`:`<button id="pvPr">${ic('plus')}Crea intervento</button>`):''}</div>`;
   const read=()=>{x.clienteId=$('#pv_cli').value;x.intestatario=$('#pv_int').value.trim();x.data=$('#pv_data').value;x.validita=+$('#pv_val').value||30;x.stato=$('#pv_st').value;x.oggetto=$('#pv_ogg').value.trim();x.note=$('#pv_note').value;
     $('#app').querySelectorAll('[data-rw]').forEach(e=>{const [i,k]=e.dataset.rw.split('|');x.righe[+i][k]=k==='d'?e.value:+e.value})};
   $('#app').querySelectorAll('[data-rw]').forEach(e=>e.onchange=()=>{read();vPrev()});
@@ -1279,6 +1334,7 @@ function vPrev(){
   const save=async()=>{read();if(!x.intestatario)return toast('Manca l\'intestatario'),false;if(!x.num){const c2=cfg(),n=c2.prevNext||1;x.num='P'+n+'/'+new Date().getFullYear();await saveCfg(Object.assign(c2,{prevNext:n+1}))}x.created=x.created||Date.now();delete x.nuovo;S.prev[x.id]=x;await put('preventivi/'+x.id,x);return true};
   $('#pvSave').onclick=async()=>{if(await save()){toast('Preventivo '+x.num+' salvato');vPrev()}};
   $('#pvPdf').onclick=async()=>{if(await save()){pdfPrev(x);vPrev()}};
+  $('#pvSend').onclick=async()=>{if(await save()){invia('prev',null,x)}};
   const pp=$('#pvPr');if(pp)pp.onclick=()=>{const k=S.clienti[x.clienteId]||{},s=S.sopr[x.sopralluogoId]||{};go('nuova',{draft:{clienteId:k.id,cliente:k.nome,cf:k.cf,tel:k.tel,indirizzo:k.indirizzo,comune:k.comune,prov:k.prov,uso:k.uso,tipo:x.tipo||s.tipo,sopralluogoId:x.sopralluogoId,preventivoId:x.id,committente:COMMITTENTI.includes(x.intestatario)?x.intestatario:'Cliente diretto',eco:{ricavo:totP(x).imp,materiali:''},dati:{v_marca:s.v_marca,v_modello:s.v_modello,v_anno:s.v_anno,v_alim:s.v_alim}}})};
 }
 function pdfPrev(x){const c=cfg(),o=mk(),D=o.doc,k=S.clienti[x.clienteId]||{},t=totP(x);
@@ -1687,10 +1743,11 @@ function vImp(){
   <fieldset><legend>Costi e listino (per Analytics)</legend><div class="grid">${F('ggPag','Giorni di pagamento fatture (scadenza)',c.ggPag||30,'number','min="0"')}${F('costoOra','Costo orario predefinito €',c.costoOra,'number','step="0.5"')}${F('kmCosto','Costo trasferta €/km',c.kmCosto,'number','step="0.01"')}</div>
    <p class="hint" style="margin:14px 0 8px">Compenso per installazione che ogni committente vi riconosce, per tipo di caldaia. Viene proposto in automatico nella scheda Economia della pratica.</p>
    <div class="scroll"><table><thead><tr><th>Committente</th>${Object.values(TIPI).map(t=>`<th>${esc(t.nome)}</th>`).join('')}</tr></thead><tbody>${COMMITTENTI.map((cm,i)=>`<tr><td><b>${esc(cm)}</b></td>${Object.keys(TIPI).map(k=>`<td><input type="number" step="1" min="0" data-li="${i}|${k}" value="${esc(c.listino?.[cm]?.[k]??'')}" aria-label="${esc(cm)} ${esc(TIPI[k].nome)}" style="min-width:90px"></td>`).join('')}</tr>`).join('')}</tbody></table></div></fieldset>
+   <fieldset><legend>Contatti committenti</legend><p class="hint" style="margin:0 0 10px">Email a cui inviare Di.Co, DDT e rapporti di ciascun committente.</p><div class="grid">${COMMITTENTI.filter(x=>x!=='Cliente diretto').map((cm,i)=>F('cm_'+i,cm,(c.commMail||{})[cm]||'','email')).join('')}</div></fieldset>
   <div class="actions"><button class="pri" type="submit">Salva impostazioni</button></div></form>`;
   $('#app').querySelectorAll('canvas[data-cfsig]').forEach(cv=>{const k=cv.dataset.cfsig,pd=sigPad(cv);$(`[data-cfsigclear="${k}"]`).onclick=pd.clear;$(`[data-cfsigok="${k}"]`).onclick=async()=>{if(pd.empty())return toast('Manca la firma');await saveCfg(Object.assign(cfg(),{[k]:pd.data()}));toast('Firma salvata');vImp()}});
   $('#app').querySelectorAll('[data-cfsigdel]').forEach(b=>b.onclick=async()=>{const o=cfg();delete o[b.dataset.cfsigdel];await saveCfg(o);vImp()});
-  $('#fi').onsubmit=async e=>{e.preventDefault();const o={};o.costoOra=+$('#costoOra').value||0;o.ggPag=+$('#ggPag').value||30;o.kmCosto=+$('#kmCosto').value||0;o.listino={};document.querySelectorAll('[data-li]').forEach(el=>{if(el.value==='')return;const [i,k]=el.dataset.li.split('|');(o.listino[COMMITTENTI[+i]]||={})[k]=+el.value});['rs','ind','piva','cciaa','rt','sm_nome','sm_ind','sm_aut','cer','raggr','mag_ind','tr_nome','tr_piva','tr_albo'].forEach(k=>o[k]=$('#'+k).value.trim());o.confNext=Math.max(1,parseInt($('#confNext').value)||1);o.tel=$('#tel2').value.trim();o.ddtNext=Math.max(1,parseInt($('#ddtNext').value)||1);await saveCfg(Object.assign(cfg(),o));toast('Impostazioni salvate')};
+  $('#fi').onsubmit=async e=>{e.preventDefault();const o={};o.costoOra=+$('#costoOra').value||0;o.ggPag=+$('#ggPag').value||30;o.kmCosto=+$('#kmCosto').value||0;o.listino={};document.querySelectorAll('[data-li]').forEach(el=>{if(el.value==='')return;const [i,k]=el.dataset.li.split('|');(o.listino[COMMITTENTI[+i]]||={})[k]=+el.value});['rs','ind','piva','cciaa','rt','sm_nome','sm_ind','sm_aut','cer','raggr','mag_ind','tr_nome','tr_piva','tr_albo'].forEach(k=>o[k]=$('#'+k).value.trim());o.confNext=Math.max(1,parseInt($('#confNext').value)||1);o.tel=$('#tel2').value.trim();o.ddtNext=Math.max(1,parseInt($('#ddtNext').value)||1);o.commMail={};COMMITTENTI.filter(x=>x!=='Cliente diretto').forEach((cm,i)=>{const v=$('#cm_'+i).value.trim();if(v)o.commMail[cm]=v});await saveCfg(Object.assign(cfg(),o));toast('Impostazioni salvate')};
 }
 
 /* ===== PDF ===== */
@@ -1706,6 +1763,7 @@ function mk(){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'
   return o}
 async function save(doc,name){
   const blob=doc.output('blob');
+  if(SENDING){const s=SENDING;SENDING=null;return sendSheet(blob,name,s)}
   if(dl){try{await dl.save({filename:name,data:blob});return}catch(e){return toast('Download annullato o non riuscito')}}
   toast('Download non disponibile in questa vista');
 }
@@ -1812,6 +1870,7 @@ document.addEventListener('click',e=>{if(S.noClick&&Date.now()-S.noClick<500)ret
   if(t.closest('#addTec')){formTec();return}
   const et=t.closest('[data-et]');if(et){formTec(S.tecnici.find(x=>x.id===et.dataset.et));return}
   const at=t.closest('[data-at]');if(at){S.hid=new Set(S.tecnici.filter(x=>x.id!==at.dataset.at).map(x=>x.id));go('agenda');return}
+  const sd=t.closest('[data-send]');if(sd){const p=S.pratiche[sd.dataset.id||S.cur];if(p)invia(sd.dataset.send,p);return}
   const pf=t.closest('[data-pdf]');if(pf){const p=S.pratiche[pf.dataset.id||S.cur];if(p)({dico:pdfDico,ddt:pdfDdt,foto:pdfFoto,rapp:pdfRapp})[pf.dataset.pdf](p);return}
   const op=t.closest('[data-open]');if(op){go('pratica',{cur:op.dataset.open,tab:op.dataset.gotab||(isTec()?'intervento':'riepilogo')});return}
   const tg=t.closest('[data-tg]');if(tg){const k=tg.dataset.tg;S.hid.has(k)?S.hid.delete(k):S.hid.add(k);vAgenda();return}

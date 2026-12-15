@@ -12,13 +12,14 @@ I permessi per ruolo sono applicati QUI, in lettura e in scrittura.
 import os
 import secrets
 import time
+import re
 import uuid
 from pathlib import Path
 from typing import Any, Optional
 
 import bcrypt
 import jwt
-from fastapi import APIRouter, Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -71,6 +72,7 @@ HIDE = {
     "catalogo": ["costo", "prezzo"],
 }
 MONEY_ONLY = {"preventivi", "fatture"}  # collezioni visibili solo a chi vede i compensi
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 CONFIG_OPEN_KEYS = {"ddtNext", "confNext", "tr_nome", "tr_piva", "tr_albo", "tr_targa"}
 
 
@@ -540,6 +542,70 @@ async def asset_get(aid: str, ctx: Ctx = Depends(current)):
     if not f or not p.exists() or "/" in aid:
         raise HTTPException(404, "File non trovato")
     return FileResponse(p, media_type=f.get("ctype"), filename=f.get("name"))
+
+
+# ---------------------------------------------------------------- email
+SMTP = {k: os.environ.get("SMTP_" + k.upper(), "") for k in ("host", "port", "user", "password", "from")}
+
+
+def mail_on() -> bool:
+    return bool(SMTP["host"] and (SMTP["from"] or SMTP["user"]))
+
+
+@api.get("/mail/state")
+async def mail_state(ctx: Ctx = Depends(current)):
+    return {"on": mail_on()}
+
+
+@api.post("/mail")
+async def mail_send(to: str = Form(...), subject: str = Form(...), body: str = Form(""),
+                    file: Optional[UploadFile] = File(None), ctx: Ctx = Depends(current)):
+    """Invia un documento (Di.Co, DDT, rapporti, preventivi) al cliente o al committente."""
+    if ctx.ruolo not in ("admin", "ufficio", "supervisor", "tecnico"):
+        raise HTTPException(403, "Non puoi inviare email")
+    if not mail_on():
+        raise HTTPException(501, "Invio email non configurato sul server (variabili SMTP_*)")
+    to = to.strip()
+    if not EMAIL_RE.match(to) or "\n" in to or "\r" in to:
+        raise HTTPException(400, "Indirizzo email non valido")
+    import smtplib
+    import ssl
+    from email.message import EmailMessage
+    from email.utils import formataddr
+    from starlette.concurrency import run_in_threadpool
+
+    msg = EmailMessage()
+    msg["From"] = SMTP["from"] or SMTP["user"]
+    msg["To"] = to
+    msg["Subject"] = subject.replace("\n", " ")[:200]
+    reply = ctx.user.get("email")
+    if reply:
+        msg["Reply-To"] = formataddr((ctx.user.get("nome", ""), reply))
+    msg.set_content(body)
+    if file is not None:
+        data = await file.read()
+        if len(data) > 20 * 1024 * 1024:
+            raise HTTPException(413, "Allegato troppo grande")
+        msg.add_attachment(data, maintype="application", subtype="pdf", filename=file.filename or "documento.pdf")
+
+    def _send():
+        port = int(SMTP["port"] or 587)
+        if port == 465:
+            s = smtplib.SMTP_SSL(SMTP["host"], port, context=ssl.create_default_context(), timeout=20)
+        else:
+            s = smtplib.SMTP(SMTP["host"], port, timeout=20)
+            if os.environ.get("SMTP_TLS", "1") == "1":
+                s.starttls(context=ssl.create_default_context())
+        with s:
+            if SMTP["user"]:
+                s.login(SMTP["user"], SMTP["password"])
+            s.send_message(msg)
+
+    try:
+        await run_in_threadpool(_send)
+    except Exception:
+        raise HTTPException(502, "Il server di posta ha rifiutato l'invio: controlla le impostazioni SMTP")
+    return {"ok": True}
 
 
 @api.get("/health")

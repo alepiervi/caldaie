@@ -134,6 +134,23 @@ Schede con nome, squadra (1–4), telefono, **colore in agenda** (10 colori + pe
 - Costi: costo orario predefinito, €/km.
 - **Listino**: compenso per committente × tipo caldaia.
 
+### 4.14 Menu
+Nove gruppi con sottosezioni: Home (Oggi, Dashboard), Chat, Agenda, Clienti, Lavori (Pratiche, Commesse, Manutenzioni), Amministrazione (Preventivi, Fatture, Documenti, Magazzino RAEE, Catalogo), Squadre (Tecnici, Assenze), Analisi, Impostazioni (Impostazioni, Utenti, Importa incarichi). Ogni ruolo vede solo i gruppi a cui ha accesso.
+
+### 4.15 Assenze, conflitti e zone
+- Assenze dei tecnici (ferie, malattia, permesso, formazione) con periodo; mostrate in agenda (intestazione del giorno/tecnico).
+- Conflitti segnalati in nuova pratica, assegnazione e trascinamento in agenda: tecnico assente, sovrapposizione di orario, comune fuori dalle zone del tecnico. Gli eventi in conflitto hanno il bordo rosso; la Dashboard li elenca.
+- Zone del tecnico = sigle di provincia; i tecnici in zona sono proposti per primi.
+
+### 4.16 Importazione incarichi
+File Excel (.xlsx/.xls, letto con SheetJS) o CSV (; o ,). Abbinamento automatico delle colonne con correzione manuale, committente unico per tutto il file, anteprima con errori, scarto dei duplicati (stesso n. ordine e committente). Crea i clienti mancanti (con la loro chat) e le pratiche "Da assegnare". Modello CSV scaricabile.
+
+### 4.17 Promemoria e avvisi
+Campanella in alto: promemoria personali (testo, data e ora, collegamento alla pratica aperta), scadenze importanti, notifiche del browser quando un promemoria scade.
+
+### 4.18 Invio documenti
+Di.Co, DDT, rapporti e preventivi si inviano dalla scheda: destinatario cliente, committente (email in Impostazioni › Contatti committenti) o altro. Canali: condivisione del PDF dal telefono (WhatsApp, email…), WhatsApp (link con testo pronto), email. Nell'app con server l'email parte dal server con il PDF allegato (variabili `SMTP_*`); senza SMTP si apre il programma di posta. Ogni invio è registrato nella pratica (sezione Invii).
+
 ## 5. Stato dello sviluppo
 
 **Già fatto in questo repository**
@@ -144,7 +161,7 @@ Schede con nome, squadra (1–4), telefono, **colore in agenda** (10 colori + pe
 - Download dei PDF (Di.Co, DDT, conferimento RAEE, rapporto foto) generati nel browser con jsPDF 2.5.1.
 
 **Da fare su Emergent** (vedi `docs/PROMPT_EMERGENT.md`)
-1. Invio automatico dell'email di invito e "password dimenticata".
+1. Invio automatico dell'email di invito (il server SMTP per i documenti c'è già) e "password dimenticata".
 2. Notifiche push e app installabile (PWA).
 3. Storage file su object storage se il disco non è persistente.
 4. WebSocket per il tempo reale (facoltativo).

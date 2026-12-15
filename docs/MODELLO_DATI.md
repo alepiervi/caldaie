@@ -64,4 +64,19 @@ Magazzino = pratiche con `ddtNum`, senza `noRitiro`, senza `conf`, non annullate
 `{ [clienteId]: timestamp ultima lettura }`
 
 ## config (impostazioni)
-`rs, ind, piva, cciaa, rt, tel, sm_nome, sm_ind, sm_aut, cer, raggr, ddtNext, mag_ind, confNext, tr_nome, tr_piva, tr_albo, tr_targa, costoOra, kmCosto, listino{committente:{tipo: €}}`
+`rs, ind, piva, cciaa, rt, tel, sm_nome, sm_ind, sm_aut, cer, raggr, ddtNext, mag_ind, confNext, tr_nome, tr_piva, tr_albo, tr_targa, costoOra, kmCosto, ggPag, firmaRT, firmaTit, listino{committente:{tipo: €}}, commMail{committente: email}`
+
+## assenze
+`id, tecnico, tipo ('Ferie'|'Malattia'|'Permesso'|'Formazione'|'Altro'), dal, al, note`
+
+## tecnici (campo aggiunto)
+`zone` — sigle di provincia separate da virgola (es. "LT, RM")
+
+## pratiche (campi aggiunti)
+`importato` (nome file di importazione), `invii[]{doc ('dico'|'ddt'|'foto'|'rapp'), canale, a, ts, da}`
+
+## preventivi (campo aggiunto)
+`invii[]` come sopra
+
+## promemoria (per utente: data/users/{uid}/promemoria)
+`items[]{id, t, ts, link (id pratica), fatto}`

@@ -192,6 +192,15 @@
   /* ------------------------------------------------ accesso */
   let resolveReady; const ready = new Promise(r => (resolveReady = r));
   window.APP_INVITE = async uid => location.origin + (await j('POST', '/auth/invite/' + encodeURIComponent(uid))).path;
+  window.APP_MAIL_ON = false;
+  ready.then(() => j('GET', '/mail/state').then(r => { window.APP_MAIL_ON = !!r.on; }).catch(() => {}));
+  window.APP_MAIL = async ({ to, subject, body, blob, name }) => {
+    const fd = new FormData(); fd.append('to', to); fd.append('subject', subject); fd.append('body', body || '');
+    if (blob) fd.append('file', blob, name || 'documento.pdf');
+    const r = await fetch(API + '/mail', { method: 'POST', body: fd, credentials: 'include' });
+    if (!r.ok) { let m = 'Email non inviata'; try { m = (await r.json()).detail || m; } catch (e) {} throw new Error(m); }
+    return r.json();
+  };
   window.APP_LOGOUT = async () => { try { await j('POST', '/auth/logout'); } catch (e) {} await idb.set('me', null); await idb.set('cache', null); location.replace('/'); };
 
   function showAuth(mode, msg, extra) {
